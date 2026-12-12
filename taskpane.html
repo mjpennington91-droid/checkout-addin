@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkOut</title>
+<!-- Office's JavaScript library. Outside Outlook it doesn't connect, and the pane runs as a demo with an example email. -->
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --brand: #3D5A78; --accent: #1A8FE8; --accent-deep: #0B6DC0; --bg: #F4F7FB; --card: #FFFFFF; --ink: #0F2236;
+  --muted: #5A6B7D; --line: #DCE5EF; --soft: #EAF3FD; --warn-bg: #FFF6E8; --warn: #8A5A00; --ok-bg: #E9F7EF; --ok: #1F7A45;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --brand: #9DB7D3; --accent: #4AA8F0; --accent-deep: #7CC0F5; --bg: #0E1822; --card: #16222F; --ink: #E8EEF5;
+    --muted: #9AABBD; --line: #2A3A4B; --soft: #18324A; --warn-bg: #3A2C12; --warn: #F2C77A; --ok-bg: #143224; --ok: #8FD9AE; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif; font-size: 14px; color: var(--ink); background: var(--bg); line-height: 1.45; }
+button, input { font: inherit; color: inherit; }
+.top { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: var(--card); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+.logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; letter-spacing: -0.02em; color: var(--accent); }
+.logo svg { width: 13px; height: 21px; color: var(--brand); }
+.wm-check { color: var(--brand); }
+.iconbtn { background: none; border: 0; padding: 6px 8px; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 600; }
+.iconbtn:hover { background: var(--soft); color: var(--ink); }
+main { padding: 14px; display: grid; gap: 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 10px; }
+h1 { font-size: 16px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 13px; margin: 0; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+p { margin: 0; }
+.muted { color: var(--muted); } .small { font-size: 12.5px; }
+label { display: grid; gap: 4px; font-weight: 600; font-size: 13px; }
+input[type=text], input[type=email], input[type=date], input[type=url] { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-weight: 500; }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.hint { font-weight: 400; font-size: 12px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-size: 12.5px; font-weight: 600; }
+.chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn { border: 1px solid var(--line); background: var(--card); border-radius: 11px; padding: 9px 12px; cursor: pointer; font-weight: 700; width: 100%; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.link { border: 0; background: none; color: var(--accent-deep); padding: 2px 0; width: auto; font-weight: 600; text-align: left; }
+.stack { display: grid; gap: 8px; }
+.note { border-radius: 10px; padding: 9px 11px; background: var(--soft); font-size: 13px; }
+.note.warn { background: var(--warn-bg); color: var(--warn); }
+.note.ok { background: var(--ok-bg); color: var(--ok); }
+.sugg { display: grid; gap: 4px; }
+.pick { text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
+.pick:hover { border-color: var(--accent); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; font-size: 13px; }
+.kv dt { color: var(--muted); } .kv dd { margin: 0; font-weight: 600; word-break: break-word; }
+.foot { padding: 4px 14px 18px; font-size: 11.5px; color: var(--muted); }
+.demo { background: #0F2236; color: #E8EEF5; padding: 10px 14px; font-size: 12.5px; display: grid; gap: 6px; }
+.demo .chip { background: transparent; color: #E8EEF5; border-color: #3B5068; }
+.demo .chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); }
+.preview { border: 1px dashed var(--line); border-radius: 12px; padding: 12px; background: #fff; color: #0F2236; font-family: "Segoe UI", Arial, sans-serif; font-size: 14px; }
+.preview p { margin: 0 0 10px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden></div>
+<header class="top">
+  <span class="logo"><svg viewBox="0 0 27 44" aria-hidden="true"><rect x="1.2" y="1.2" width="23.8" height="31.6" fill="none" stroke="currentColor" stroke-width="2.6"/><polygon points="7.8,10.5 25,1.8 25,33.5 7.8,42.2" fill="currentColor"/></svg><span><span class="wm-check">check</span>Out</span></span>
+  <button type="button" class="iconbtn" id="settingsBtn">Settings</button>
+</header>
+<main id="app" aria-live="polite"></main>
+<p class="foot" id="foot"></p>
+<script src="taskpane.js"></script>
+</body>
+</html>

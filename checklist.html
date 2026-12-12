@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>checkOut Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* checkOut look: from the logo. A slate-navy door (--brand) and a bright blue wordmark (--accent) on cool
+   white. Rounded cards, soft shadows, pill controls and one confident sans (Plus Jakarta Sans). The resident
+   checklist sits in a single card; the operator view is a grid of cards. */
+:root {
+  --bg: #F4F7FB;
+  --card: #FFFFFF;
+  --ink: #0F2236;
+  --muted: #5A6B7E;
+  --line: #DCE4EE;
+  --line-soft: #EBF0F6;
+  --fill: #F1F5FA;
+  --brand: #3D5A78;            /* the door */
+  --brand-ink: #FFFFFF;
+  --brand-soft: #D7E2EE;
+  --accent: #1A8FE8;           /* the wordmark */
+  --accent-deep: #0B6DC0;      /* accent text on white */
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E4F1FD;
+  --link: #0B6DC0;
+  --success: #128A65;
+  --success-soft: #E1F5EC;
+  --warn: #C2410C;
+  --warn-soft: #FDEEE6;
+  --amber: #B7791F;
+  --amber-soft: #FFF6E5;
+  --c-yes: #1A8FE8;
+  --c-partly: #F2A93B;
+  --c-no: #A9B6C4;
+  --shadow: 0 1px 2px rgba(15, 34, 54, 0.05), 0 8px 24px -12px rgba(15, 34, 54, 0.14);
+  --font-body: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-body);
+  --radius: 16px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0B1622; --card: #122031; --ink: #E6EEF7; --muted: #93A4B8; --line: #22344A; --line-soft: #1A2B3E; --fill: #172839;
+    --brand: #8FB0D3; --brand-ink: #0B1622; --brand-soft: #24405C;
+    --accent: #4DABF5; --accent-deep: #7CC2F8; --accent-ink: #04111D; --accent-soft: #12314D; --link: #7CC2F8;
+    --success: #4FD1A1; --success-soft: #123A2E; --warn: #FF9A6B; --warn-soft: #3B2016; --amber: #F2C26B; --amber-soft: #33280F;
+    --c-yes: #4DABF5; --c-partly: #F2B65A; --c-no: #5E7086;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0B1622; --card: #122031; --ink: #E6EEF7; --muted: #93A4B8; --line: #22344A; --line-soft: #1A2B3E; --fill: #172839;
+  --brand: #8FB0D3; --brand-ink: #0B1622; --brand-soft: #24405C;
+  --accent: #4DABF5; --accent-deep: #7CC2F8; --accent-ink: #04111D; --accent-soft: #12314D; --link: #7CC2F8;
+  --success: #4FD1A1; --success-soft: #123A2E; --warn: #FF9A6B; --warn-soft: #3B2016; --amber: #F2C26B; --amber-soft: #33280F;
+  --c-yes: #4DABF5; --c-partly: #F2B65A; --c-no: #5E7086;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; }
+h1 { font-size: clamp(1.6rem, 4.2vw, 2.15rem); }
+h2 { font-size: 1.12rem; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+p { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--link); text-underline-offset: 0.15em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+.small { font-size: 0.84rem; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Header: checkOut, with the property it's working for */
+.bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px max(16px, calc((100% - 1180px) / 2)); background: var(--card); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.logo-mark { width: 17px; height: 28px; flex: none; }
+.wordmark { font-weight: 800; font-size: 1.28rem; letter-spacing: -0.025em; color: var(--accent); }
+.wordmark .wm-check { color: var(--brand); }   /* two-tone logo: "check" in the door navy, "Out" in the wordmark blue */
+.brand .divider { width: 1px; height: 22px; background: var(--line); }
+#brandName { font-weight: 600; color: var(--muted); font-size: 0.92rem; }
+.nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.nav a { color: var(--muted); font-weight: 600; text-decoration: none; font-size: 0.9rem; padding: 7px 12px; border-radius: 999px; }
+.nav a:hover { color: var(--ink); background: var(--fill); }
+
+/* Resident flow: one card, one question at a time */
+.flow { max-width: 660px; margin: 32px auto 80px; padding: 28px 32px 32px; display: flex; flex-direction: column; gap: 20px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+.steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: -6px; }
+.steps-track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.steps-track i { height: 6px; border-radius: 999px; background: var(--line-soft); }
+.steps-track i.on { background: var(--accent); }
+.steps .small { font-size: 0.8rem; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+.lede { font-size: 1rem; color: var(--muted); max-width: 60ch; }
+.panel { display: flex; flex-direction: column; gap: 14px; }
+.flow .panel + .panel { padding-top: 20px; border-top: 1px solid var(--line-soft); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label, .legend { font-weight: 700; font-size: 0.98rem; }
+.pair { display: grid; grid-template-columns: 1fr 150px; gap: 16px; }
+input[type="text"], input[type="date"], textarea {
+  width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--card); min-height: 46px; transition: border-color .15s, box-shadow .15s;
+}
+input[type="date"] { max-width: 260px; }
+textarea { min-height: 112px; resize: vertical; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+/* Pill buttons (date shortcuts, filters) */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1.5px solid var(--line); background: var(--card); border-radius: 999px;
+  padding: 7px 14px; cursor: pointer; min-height: 38px; font-size: 0.88rem; font-weight: 600; text-align: left; color: var(--ink);
+  transition: border-color .15s, background .15s;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
+
+/* Option rows: checkboxes and radios as selectable cards */
+.chips.boxes { flex-direction: column; gap: 8px; }
+.chips.boxes .chip {
+  position: relative; border-radius: 12px; padding: 12px 14px 12px 48px; min-height: 48px;
+  font-size: 0.95rem; display: flex; align-items: center; font-weight: 500; width: 100%;
+}
+.chips.boxes .chip::before {
+  content: ""; position: absolute; left: 16px; top: 50%; width: 20px; height: 20px; margin-top: -10px;
+  border: 2px solid var(--line); border-radius: 6px; background: var(--card); transition: all .15s;
+}
+.chips.boxes .chip[aria-pressed="true"] { color: var(--ink); }
+.chips.boxes .chip[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+.chips.boxes .chip[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 22px; top: 50%; width: 8px; height: 4px; margin-top: -4px;
+  border: solid var(--accent-ink); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg);
+}
+.chips.radios .chip::before { border-radius: 50%; }
+.chips.radios .chip[aria-pressed="true"]::before { background: var(--card); border: 6px solid var(--accent); }
+.chips.radios .chip[aria-pressed="true"]::after { display: none; }
+
+/* Timeline: notice period at a glance */
+.timeline { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 2px; }
+.track { position: relative; height: 8px; border-radius: 999px; background: var(--line-soft); }
+.track .fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--accent); transition: width .25s ease; }
+.track .mark { position: absolute; top: -7px; bottom: -7px; width: 0; border-left: 2px solid var(--brand); }
+.track .dot {
+  position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%;
+  background: var(--card); border: 4px solid var(--accent); box-shadow: var(--shadow); transition: left .25s ease;
+}
+.track.short .fill { background: var(--warn); }
+.track.short .dot { border-color: var(--warn); }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 0.82rem; color: var(--muted); }
+.key b { color: var(--ink); font-weight: 700; }
+.key span { display: inline-flex; align-items: center; gap: 6px; }
+.key .g-today { width: 12px; height: 8px; border-radius: 999px; background: var(--accent); }
+.key .g-mark { width: 0; height: 14px; border-left: 2px solid var(--brand); }
+.key .g-out { width: 13px; height: 13px; border-radius: 50%; border: 3px solid var(--accent); }
+
+/* Notes and warnings */
+.note { padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 0.94rem; }
+.note.warn { position: relative; background: var(--warn-soft); padding: 12px 14px 12px 46px; font-weight: 600; }
+.note.warn::before {
+  content: "!"; position: absolute; left: 14px; top: 12px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--warn); color: var(--card); font-weight: 800; font-size: 0.85rem; line-height: 22px; text-align: center;
+}
+.note.warn b { color: inherit; }
+
+/* Main reason: option cards with hint text */
+.reasons { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; margin: 0; }
+.reasons legend { font-size: 0.98rem !important; font-weight: 700; color: var(--ink) !important; }
+.reason { position: relative; display: block; }
+.reason input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; z-index: 1; }
+.reason span { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px 12px 48px; border: 1.5px solid var(--line); border-radius: 12px;
+  position: relative; cursor: pointer; transition: border-color .15s, background .15s; }
+.reason span::before {
+  content: ""; position: absolute; left: 16px; top: 15px; width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 50%; background: var(--card);
+}
+.reason span b { font-weight: 700; font-size: 0.96rem; }
+.reason span small { color: var(--muted); font-size: 0.84rem; }
+.reason input:hover + span { border-color: var(--accent); }
+.reason input:checked + span { border-color: var(--accent); background: var(--accent-soft); }
+.reason input:checked + span::before { border: 6px solid var(--accent); }
+.reason input:focus-visible + span { box-shadow: 0 0 0 4px var(--accent-soft); border-color: var(--accent); }
+.flow #more { padding: 16px; background: var(--fill); border-radius: 14px; border-top: 0; }
+
+/* Buttons */
+.actions { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 4px; }
+.btn {
+  border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px;
+  padding: 10px 18px; font-weight: 700; font-size: 0.95rem; cursor: pointer; min-height: 44px; transition: background .15s, border-color .15s, transform .1s;
+}
+.btn:hover { border-color: var(--brand-soft); background: var(--fill); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 6px 16px -8px var(--accent); }
+.btn.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.btn.primary[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+.btn.link { border: 0; background: none; box-shadow: none; padding: 0; min-height: 0; color: var(--link); font-size: 0.92rem; }
+.btn.link:hover { text-decoration: underline; background: none; }
+
+/* Check your answers */
+.review { display: grid; grid-template-columns: 34% 1fr auto; margin: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.review dt, .review dd { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); margin: 0; }
+.review dt { font-weight: 600; color: var(--muted); font-size: 0.9rem; background: var(--fill); }
+.review dd { overflow-wrap: anywhere; }
+.review dd:nth-child(3n) { text-align: right; }
+.review > :nth-last-child(-n+3) { border-bottom: 0; }
+.check { display: flex; gap: 12px; align-items: flex-start; font-size: 0.96rem; font-weight: 600; padding: 14px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
+.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.ref { font-size: 1.9rem; font-weight: 800; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+.next { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 0.96rem; }
+.next li::marker { color: var(--accent); font-weight: 800; }
+.error { color: var(--warn); font-weight: 700; background: var(--warn-soft); padding: 10px 14px; border-radius: 10px; }
+
+/* Confirmation */
+.confirm-panel { background: var(--brand); color: var(--brand-ink); padding: 30px 24px; border-radius: 16px; text-align: center; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.confirm-panel::before { content: "✓"; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 1.5rem; font-weight: 800; line-height: 48px; }
+.confirm-panel h1 { color: inherit; }
+.confirm-panel .label { font-size: 0.9rem; opacity: .85; }
+.confirm-panel .note.warn { text-align: left; color: inherit; font-size: 0.86rem; background: rgba(255, 255, 255, 0.12); font-weight: 500; }
+.confirm-panel .note.warn::before { background: var(--brand-ink); color: var(--brand); }
+
+/* Operator view: a grid of cards */
+.ops { max-width: 1180px; margin: 0 auto; padding: 28px 16px 80px; display: flex; flex-direction: column; gap: 18px; font-size: 0.95rem; }
+.ops-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.cmp-switch { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin-top: 6px; }
+.cmp-switch .period { margin: 0; }
+.twin { display: flex; flex-direction: column; gap: 5px; }
+.range-track.thin { height: 12px; }
+.range-track.thin .band { top: 2px; bottom: 2px; }
+.range-track.thin .pt { width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; }
+.range-track.then .band { background: var(--line); }
+.range-track.then .pt { background: var(--c-no); }
+.sw.then-sw { border-radius: 50%; background: var(--c-no); }
+.prop-pick { position: relative; display: inline-flex; align-items: center; align-self: flex-start; max-width: 100%; }
+.prop-pick select { appearance: none; -webkit-appearance: none; max-width: 100%; padding: 9px 38px 9px 40px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 0.95rem; cursor: pointer; box-shadow: var(--shadow); }
+.prop-pick select:hover { border-color: var(--accent); }
+.prop-pick::after { content: ""; position: absolute; right: 15px; top: 50%; width: 7px; height: 7px; margin-top: -6px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
+.prop-ico { position: absolute; left: 14px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 4px; background: var(--brand); pointer-events: none; }
+.prop-ico::after { content: ""; position: absolute; left: 4px; top: 4px; width: 3px; height: 3px; background: var(--card); box-shadow: 5px 0 var(--card), 0 5px var(--card), 5px 5px var(--card); }
+.ops .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); gap: 14px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.tile { padding: 18px; display: flex; flex-direction: column; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.tile:first-child { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.tile:first-child .muted { color: var(--brand-ink); opacity: .78; }
+.tile .big { font-size: 2.1rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.tile > span:nth-child(2) { font-weight: 700; }
+.grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 18px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 18px; }
+.bars { display: flex; flex-direction: column; gap: 9px; }
+.bar-row { display: grid; grid-template-columns: minmax(120px, 34%) 1fr 84px; gap: 10px; align-items: center; font-size: 0.88rem; }
+.bar-row .rail { height: 10px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.bar-row .rail i { display: block; height: 100%; border-radius: 999px; background: var(--c-no); }
+.bar-row .rail i.yes { background: var(--c-yes); }
+.bar-row .rail i.partly { background: var(--c-partly); }
+.bar-row .rail i.plain { background: var(--brand); }
+.bar-row .val { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+.legend-row { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; color: var(--muted); }
+.legend-row span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 10px; height: 10px; border-radius: 3px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 760px; }
+th { text-align: left; font-weight: 700; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 11px 12px 11px 0; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+tbody tr:hover td { background: var(--fill); }
+td.num { white-space: nowrap; }
+.pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+.pill.lead { background: var(--success-soft); color: var(--success); }
+.pill.short { background: var(--warn-soft); color: var(--warn); }
+.pill.diff { background: var(--ink); color: var(--card); }
+.pill.same { background: var(--fill); color: var(--muted); }
+.period { margin-bottom: -6px; font-size: 1.3rem; font-weight: 800; }
+.months-wrap { overflow-x: auto; padding: 4px; margin: -4px; }
+.months { display: flex; gap: 4px; align-items: stretch; }
+.month {
+  flex: 1 0 58px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
+  border: 1.5px solid transparent; border-radius: 12px; background: none; padding: 8px 4px; cursor: pointer; transition: background .15s;
+}
+.month:hover { background: var(--fill); }
+.month[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.month .m-col { height: 40px; display: flex; align-items: flex-end; }
+.month .m-bar { display: block; width: 22px; border-radius: 6px 6px 2px 2px; background: var(--brand-soft); }
+.month[aria-pressed="true"] .m-bar { background: var(--accent); }
+.month .m-count { font-weight: 800; }
+.month .m-name { font-size: 0.76rem; color: var(--muted); white-space: nowrap; font-weight: 600; }
+.month.all { flex: 0 0 84px; margin-right: 8px; background: var(--fill); }
+.month.all[aria-pressed="true"] { background: var(--accent-soft); }
+.month.all .m-count { font-size: 1.5rem; line-height: 40px; }
+.range-tools { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: center; justify-content: space-between; }
+.range-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
+.range-pick select { padding: 7px 10px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink); border-radius: 10px; font-weight: 600; }
+table.mini { min-width: 360px; }
+table.mini td.num, table.mini th + th, table.mini td:last-child { text-align: right; }
+.stack.tight { gap: 10px; }
+.ranges { display: flex; flex-direction: column; gap: 16px; }
+.range-row { display: grid; grid-template-columns: minmax(200px, 34%) 1fr 160px; gap: 16px; align-items: center; }
+.rr-label { display: flex; flex-direction: column; gap: 2px; }
+.range-row > .pill, .range-row > .muted { justify-self: end; }
+.range-track { position: relative; height: 22px; border-radius: 999px; background: var(--fill); }
+.range-track .band { position: absolute; top: 5px; bottom: 5px; border-radius: 999px; background: var(--brand-soft); }
+.range-track .pt { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px var(--card); }
+.range-track .tick { position: absolute; top: -4px; bottom: -4px; width: 0; margin-left: -1px; border-left: 2.5px solid var(--accent); }
+.sw.pt-sw { border-radius: 50%; background: var(--brand); }
+.sw.band-sw { width: 20px; border-radius: 999px; background: var(--brand-soft); }
+.tick-sw { display: inline-block; width: 0; height: 14px; border-left: 2.5px solid var(--accent); }
+/* Side-by-side bars: this building (navy) over its peer group, the portfolio or a year ago (grey), each with its value.
+   The thin line with end caps on the first bar is its likely range. */
+.duo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dbar { display: grid; grid-template-columns: 96px 1fr 46px; gap: 10px; align-items: center; font-size: 0.78rem; }
+.dbar .who { color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dbar .rail2 { position: relative; height: 16px; border-radius: 6px; background: var(--fill); }
+.dbar .rail2 .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--brand); transition: width .5s ease; }
+.dbar.peer .rail2 .fill { background: var(--c-no); }
+.dbar .rail2 .rng { position: absolute; top: 50%; height: 0; border-top: 2px solid var(--ink); opacity: .55; }
+.dbar .rail2 .rng::before, .dbar .rail2 .rng::after { content: ""; position: absolute; top: -6px; height: 10px; border-left: 2px solid var(--ink); }
+.dbar .rail2 .rng::before { left: -1px; } .dbar .rail2 .rng::after { right: -1px; }
+.dbar .num { text-align: right; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.dbar.peer .num { color: var(--muted); font-weight: 700; }
+.sw.peer-sw { background: var(--c-no); }
+.sw.here-sw { background: var(--brand); }
+.rng-sw { display: inline-block; width: 18px; height: 8px; border: 2px solid var(--ink); border-top: 0; border-bottom: 0; opacity: .55; position: relative; }
+.rng-sw::after { content: ""; position: absolute; left: 0; right: 0; top: 3px; border-top: 2px solid var(--ink); }
+
+.range-row.reason-row .rr-label b { font-weight: 600; font-size: 0.9rem; }
+.ranges .subhead { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 0.84rem; padding-top: 4px; border-top: 1px solid var(--line-soft); padding-top: 12px; }
+/* Stacked share of known reasons by group */
+.split { display: flex; height: 30px; border-radius: 10px; overflow: hidden; background: var(--fill); }
+.split i { display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 0.78rem; font-weight: 800; color: #FFFFFF; min-width: 0; overflow: hidden; white-space: nowrap; }
+.split i.yes { background: var(--c-yes); color: var(--accent-ink); } .split i.partly { background: var(--c-partly); color: #2A1A00; } .split i.no { background: var(--c-no); color: var(--ink); }
+/* Small meter under a summary tile's figure */
+.meter { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; margin: 4px 0 2px; }
+.meter i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.tile:first-child .meter { background: transparent; box-shadow: inset 0 0 0 1px var(--brand-ink); opacity: .9; }
+.tile:first-child .meter i { background: var(--brand-ink); }
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 30px; margin: 4px 0 2px; }
+.spark i { flex: 1; border-radius: 3px 3px 0 0; background: var(--brand-ink); opacity: .32; min-height: 2px; }
+.spark i.on { opacity: 1; }
+.groups { display: flex; flex-direction: column; gap: 12px; }
+.group { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 14px; background: var(--fill); }
+.group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.group-head .val { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.group .bars { margin-top: 4px; }
+.group .rail { background: var(--card); }
+.group-name { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+tr.group-row th { padding-top: 16px; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 0.84rem; }
+tr.group-row:hover th { background: none; }
+
+/* Staff send-link page */
+.email { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+.email-head { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; padding: 12px 16px; background: var(--fill); border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+.email-head dt { color: var(--muted); }
+.email-head dd { margin: 0; overflow-wrap: anywhere; }
+.email-body { padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; font-size: 0.95rem; }
+/* The link in the email: the checkOut logo as a button. Fixed brand colors on white, as an email client shows it. */
+.email-btn { display: inline-flex; align-items: center; gap: 9px; background: #FFFFFF; color: #1A8FE8; border: 1.5px solid #C9D8E8; box-shadow: 0 2px 6px rgba(15, 34, 54, 0.08);
+  font-weight: 800; font-size: 1.1rem; letter-spacing: -0.02em; padding: 9px 18px 9px 14px; border-radius: 12px; cursor: pointer; }
+.email-btn svg { width: 14px; height: 23px; flex: none; }
+.email-foot { border-top: 1px solid var(--line-soft); padding-top: 12px; }
+.flow .chips.boxes .chip { overflow-wrap: anywhere; }
+table.plain { min-width: 0; }
+
+/* Signed-in resident */
+.whoami { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 16px; border-bottom: 1px solid var(--line-soft); }
+.lease-row { display: grid; grid-template-columns: minmax(220px, 40%) 1fr; gap: 16px; align-items: center; }
+@media (max-width: 560px) { .lease-row { grid-template-columns: 1fr; gap: 8px; } }
+.keyline { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.whoami .hello { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; }
+.banner { padding: 12px 16px; border-radius: 12px; background: var(--amber-soft); color: var(--ink); font-size: 0.9rem; border: 1px solid var(--line); }
+
+@media (max-width: 900px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .grid2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .flow { margin: 0 0 40px; border-radius: 0; border-left: 0; border-right: 0; padding: 20px 16px 28px; box-shadow: none; }
+  .bar .divider, #brandName { display: none; }
+  .pair { grid-template-columns: 1fr; }
+  .review { grid-template-columns: 1fr auto; }
+  .review dt { grid-column: 1 / -1; border-bottom: 0; padding-bottom: 6px; }
+  .bar-row { grid-template-columns: 1fr 96px; }
+  .bar-row .rail { grid-column: 1 / -1; grid-row: 2; }
+  .range-row { grid-template-columns: 1fr auto; gap: 8px 12px; }
+  .range-track, .range-row .duo { grid-column: 1 / -1; grid-row: 2; }
+  .range-row.reason-row { grid-template-columns: 1fr auto; }
+  .dbar { grid-template-columns: 78px 1fr 42px; }
+  .ops .panel { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .track .fill, .track .dot, .chip, .btn, .month, .dbar .rail2 .fill { transition: none; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand">
+    <a class="logo" href="#checklist" aria-label="checkOut">
+      <svg class="logo-mark" viewBox="0 0 27 44" aria-hidden="true"><rect x="1.2" y="1.2" width="23.8" height="31.6" fill="none" stroke="var(--brand)" stroke-width="2.4"/><polygon points="7.8,10.5 25,1.8 25,33.5 7.8,42.2" fill="var(--brand)"/></svg>
+      <span class="wordmark"><span class="wm-check">check</span>Out</span>
+    </a>
+    <span class="divider" aria-hidden="true"></span>
+    <span id="brandName">Maple Court Residences</span>
+  </div>
+  <nav id="nav" class="nav" aria-label="Views"></nav>
+</header>
+
+<main id="resident" class="flow"></main>
+<main id="insights" class="ops" hidden></main>
+<main id="send" class="flow" hidden></main>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- Settings an operator would change ---------- */
+/* Rolling tenancy (Dec 2026, as under English or Ontario law): the tenancy carries on until the resident gives notice,
+   so there is no lease end to ask about. The app knows nothing about the lease and never checks a move-out date against
+   a notice period; the office confirms the move-out date, notice and any rent due in writing. */
+var RENT_DUE_DAY = 1;            // only shapes the example data (move-outs at month ends)
+/* Where they're moving: asked on the first page */
+var DESTS = [["apt", "Another apartment"], ["house", "A house"], ["other", "Somewhere else or not sure"]];
+var DEST_SHORT = { apt: "Apartment", house: "House", other: "Elsewhere or not sure" };
+var LEGACY_DEST = { "rental-house": "house", owned: "house", family: "other", unsure: "other" };   // older five-option answers
+var MAX_DAYS_AHEAD = 365;
+/* The operator's portfolio. The resident side and the send-link page belong to the first property.
+   perYear, mix and recentMix (the last 12 months, if different) shape the example data only: each building has its own story
+   so the comparisons have something to show. Maple Court: rent rising. Riverside: repairs fixed, fewer leave over condition. */
+var PORTFOLIO = [
+  { id: "maple-court", name: "Maple Court Residences", short: "Maple Court", area: "Austin, TX", perYear: 52,
+    mix: [["rent", 31], ["relocate", 23], ["condition", 14], ["space", 11], ["home", 9], ["community", 6], ["service", 4], ["other", 2]],
+    recentMix: [["rent", 50], ["relocate", 18], ["condition", 11], ["space", 9], ["home", 6], ["community", 4], ["service", 2], ["other", 1]] },
+  { id: "riverside", name: "Riverside Quarter", short: "Riverside", area: "Austin, TX", perYear: 40,
+    mix: [["condition", 27], ["rent", 18], ["relocate", 21], ["service", 12], ["space", 10], ["home", 8], ["community", 3], ["other", 1]],
+    recentMix: [["condition", 6], ["rent", 20], ["relocate", 29], ["service", 9], ["space", 13], ["home", 12], ["community", 3], ["other", 1]] },
+  { id: "foundry", name: "The Foundry", short: "The Foundry", area: "Chicago, IL", perYear: 64,
+    mix: [["relocate", 38], ["home", 18], ["rent", 15], ["space", 13], ["condition", 7], ["community", 5], ["service", 3], ["other", 1]] },
+  { id: "harbour", name: "Harbor View", short: "Harbor View", area: "San Diego, CA", perYear: 30,
+    mix: [["community", 30], ["service", 24], ["rent", 14], ["relocate", 15], ["home", 8], ["condition", 6], ["space", 2], ["other", 1]] }
+];
+var PROPERTY = PORTFOLIO[0];
+function propById(id) { for (var i = 0; i < PORTFOLIO.length; i++) if (PORTFOLIO[i].id === id) return PORTFOLIO[i]; return null; }
+var MIN_AREA_PROPERTIES = 3;     // other properties needed before real area averages are shown
+var COMPARE_MONTHS = 12;         // area comparison uses a rolling window ending at the chosen month
+var MIN_DETAIL_N = 30;           // notices needed in that window before single-reason percentages are compared
+/* Placeholder area averages, shown (and labeled as illustrative) until enough properties report */
+var AREA_SAMPLE = { shares: { rent: 24, relocate: 26, home: 14, space: 12, condition: 9, community: 7, service: 5, other: 3 },
+  groups: { yes: 45, partly: 15, no: 40 }, control: 45, open: 22, avg: 82, apt: 66, total: 1840, props: 12 };
+
+/* control: "yes" = within the operator's control, "partly" = a transfer or offer could help, "no" = outside it */
+var CATS = [
+  { id: "rent", label: "Rent or cost", hint: "Rent increase, fees, better value elsewhere", control: "yes",
+    ask: "We may be able to look again at your rent increase. Open to a call before your notice is final?",
+    details: [["increase", "Rent increase too high"], ["budget", "Rent no longer fits my budget"], ["value", "Better value elsewhere"], ["fees", "Fees or utilities too high"]] },
+  { id: "space", label: "Need a different place", hint: "More or less space, pets, accessibility", control: "partly",
+    ask: "We may have another apartment here that fits. Would you like us to get in touch with options?",
+    details: [["bigger", "Need more space"], ["smaller", "Need less space"], ["pets", "Pets or accessibility"]] },
+  { id: "condition", label: "Maintenance or condition", hint: "Repairs, pests, mold, appliances", control: "yes",
+    ask: "We'd like the chance to fix this. Open to a call from the property manager?",
+    details: [["slow", "Repairs slow or repeated"], ["pests", "Pests or mold"], ["dated", "Dated appliances or finishes"]] },
+  { id: "community", label: "Neighbors, noise or safety", hint: "Noise, safety, parking, shared spaces", control: "yes",
+    ask: "We'd like to understand what happened. Open to a call from the property manager?",
+    details: [["noise", "Noise or neighbors"], ["safety", "Safety"], ["parking", "Parking or shared spaces"]] },
+  { id: "service", label: "Management or service", hint: "Communication, staff, billing", control: "yes",
+    ask: "We'd like to make this right. Open to a call from the property manager?",
+    details: [["comms", "Communication"], ["staff", "Staff"], ["billing", "Billing"]] },
+  { id: "home", label: "Buying a home", hint: "Purchased or about to purchase", control: "no", details: [] },
+  { id: "relocate", label: "Moving away or life change", hint: "Job, family, school, household or health", control: "no", details: [] },
+  { id: "other", label: "Something else", hint: "Tell us in a few words", control: "partly",
+    ask: "Would you like someone from the office to follow up with you?", details: [] }
+];
+var CONTROL_LABEL = { yes: "Within our control", partly: "Partly within our control", no: "Outside our control" };
+var CONTROL_HINT = { yes: "Reasons you can act on directly", partly: "A move to another home here, or a follow-up, might help", no: "Life events you can't change" };
+var CONTROL_SHORT = { yes: "Yes", partly: "Partly", no: "No" };
+
+/* ---------- Helpers ---------- */
+function h(tag, attrs) {
+  var el = document.createElement(tag), i, k;
+  for (k in (attrs || {})) {
+    var v = attrs[k];
+    if (v === false || v == null) continue;
+    if (k === "text") el.textContent = v;
+    else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (v === true) el.setAttribute(k, "");
+    else el.setAttribute(k, v);
+  }
+  for (i = 2; i < arguments.length; i++) {
+    var c = arguments[i];
+    if (c == null || c === false) continue;
+    el.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return el;
+}
+function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+function toYMD(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function parseYMD(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function diffDays(a, b) { return Math.round((b - a) / 864e5); }
+function fmt(d, long) { return d.toLocaleDateString("en-US", long ? { weekday: "long", month: "long", day: "numeric", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" }); }
+function fmtShort(d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
+function endOfMonth(d) { return new Date(d.getFullYear(), d.getMonth() + 1, 0); }
+/* Notice-date rules */
+function addMonths(d, n) { var m = d.getMonth() + n, last = new Date(d.getFullYear(), m + 1, 0).getDate(); return new Date(d.getFullYear(), m, Math.min(d.getDate(), last)); }
+function dueDayIn(d) { return Math.min(RENT_DUE_DAY, endOfMonth(d).getDate()); }
+function isRentDay(d) { return d.getDate() === dueDayIn(d); }
+function isPeriodEnd(d) { return isRentDay(addDays(d, 1)); }                   // the day before rent is due
+function nextPeriodEnd(d) { for (var i = 1; i < 40; i++) if (isPeriodEnd(addDays(d, i))) return addDays(d, i); return d; }
+function ordinal(n) { var s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function cat(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i]; return null; }
+function detailLabel(c, id) { if (!c) return ""; for (var i = 0; i < c.details.length; i++) if (c.details[i][0] === id) return c.details[i][1]; return ""; }
+/* The shorter list (Nov 2026) merged some reasons and sub-reasons. Older notices are read into the new list, so the
+   dashboard and year-on-year comparisons line up. Sub-reasons with no match (and all of the old "moving away" and
+   "change in circumstances" detail) are dropped. */
+var LEGACY_CAT = { life: "relocate" };
+var LEGACY_DETAIL = { condition: { recurring: "slow", hvac: "slow" }, community: { neighbors: "noise", amenities: "parking" }, space: { house: "bigger", layout: "bigger", access: "pets" } };
+function canonCat(id) { return LEGACY_CAT[id] || id; }
+function canonDetails(c, list) {
+  var map = LEGACY_DETAIL[c.id] || {}, out = [];
+  (Array.isArray(list) ? list : []).forEach(function (d) { d = map[d] || d; if (detailLabel(c, d) && out.indexOf(d) < 0) out.push(d); });
+  return out;
+}
+function destLabel(id) { for (var i = 0; i < DESTS.length; i++) if (DESTS[i][0] === id) return DESTS[i][1]; return ""; }
+function str(v, max) { return typeof v === "string" ? v.slice(0, max || 200) : ""; }
+function newRef() { var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for (var i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return "MO-" + s; }
+
+/* ---------- State ---------- */
+/* The signed-in resident. In a real portal this comes from the sign-in or the signed link the resident
+   followed, never from the form. Placeholder resident for the prototype. */
+/* emailedDaysAgo: the resident reached this checklist from the link sent in reply to their own email saying
+   they're moving out. That email is their written notice, so the notice period counts from the day it arrived.
+   Set to null for a resident who came here without emailing first: notice then counts from today. */
+var RESIDENT = { name: "Jordan Ellis", firstName: "Jordan", unit: "4B", emailedDaysAgo: 1 };
+function noticeGiven() { return RESIDENT.emailedDaysAgo == null ? today() : addDays(today(), -RESIDENT.emailedDaysAgo); }
+var KEY_TIMES = [["am", "Morning"], ["pm", "Afternoon"], ["any", "No preference"]];
+/* Key handover day: must fall on or before the move-out date */
+function validKeyDate(v, end) { var k = parseYMD(v), e = parseYMD(end); return k && (!e || k <= e) ? v : ""; }
+function keyHandoverText(day, time, short) {
+  var k = parseYMD(day), t = keyTimeLabel(time);
+  if (!k) return t ? t + (short ? ", day not set" : ", day not chosen yet") : "";
+  return (short ? fmtShort(k) : fmt(k, true)) + (t && time !== "any" ? ", " + t.toLowerCase() : "");
+}
+function keyTimeLabel(id) { for (var i = 0; i < KEY_TIMES.length; i++) if (KEY_TIMES[i][0] === id) return KEY_TIMES[i][1]; return ""; }
+var state = {
+  step: 0, moveOut: "", category: "", details: [], otherText: "",
+  destination: "", openToStay: null, comment: "", visit: null, keyDate: "", keyTime: "", forwardAddress: "",
+  confirm: false, submitted: null, saving: false, error: "",
+  notYou: false, signedOut: false
+};
+var db = null, dbStatus = "loading", notices = [], localNotices = [];
+var residentEl = document.getElementById("resident"), insightsEl = document.getElementById("insights"), sendEl = document.getElementById("send");
+
+/* ---------- Resident flow ---------- */
+var TITLES = ["When are you moving out?", "What's the main reason you're leaving?", "Check-out and confirm"];
+
+/* Who is signed in, with a way out if it's the wrong person */
+function whoAmI() {
+  var bar = h("div", { class: "whoami" },
+    h("div", {}, h("div", { class: "hello", text: "Hello, " + RESIDENT.firstName }),
+      h("div", { class: "small muted", text: "Apartment " + RESIDENT.unit + ", " + PROPERTY.name })),
+    state.notYou ? null : h("button", { type: "button", class: "btn link", id: "notYou", text: "Not you?", onclick: function () { state.notYou = true; renderResident("signOut"); } }));
+  if (!state.notYou) return bar;
+  return h("div", { class: "stack tight" }, bar,
+    h("div", { class: "note" },
+      h("p", { text: "This checklist is linked to the account you signed in with: " + RESIDENT.name + ", Apartment " + RESIDENT.unit + ". If that isn't you, sign out and sign in with your own resident account." }),
+      h("div", { class: "actions", style: "padding-top:12px" },
+        h("button", { type: "button", class: "btn link", text: "Cancel", onclick: function () { state.notYou = false; renderResident("notYou"); } }),
+        h("button", { type: "button", class: "btn", id: "signOut", text: "Sign out", onclick: function () {
+          state.signedOut = true; state.notYou = false; state.step = 0; state.moveOut = ""; state.category = ""; state.details = []; state.otherText = "";
+          state.destination = ""; state.openToStay = null; state.comment = ""; state.visit = null; state.keyDate = ""; state.keyTime = ""; state.forwardAddress = "";
+          state.confirm = false; renderResident("stepTitle");
+        } }))));
+}
+function renderSignedOut() {
+  residentEl.appendChild(h("h1", { id: "stepTitle", tabindex: "-1", text: "You've signed out" }));
+  residentEl.appendChild(h("p", { class: "lede", text: "To complete your move-out checklist, sign in to your resident portal with your own details. Nothing was submitted." }));
+  residentEl.appendChild(h("div", { class: "actions" }, h("button", { type: "button", class: "btn primary", text: "Sign in again",
+    onclick: function () { state.signedOut = false; renderResident("stepTitle"); } })));
+  residentEl.appendChild(h("p", { class: "small muted", text: "Prototype: signing in again brings back the example resident." }));
+}
+
+function renderResident(focusId) {
+  residentEl.textContent = "";
+  if (state.signedOut) { renderSignedOut(); focusTo(focusId); return; }
+  residentEl.appendChild(whoAmI());
+  if (state.submitted) { renderDone(); focusTo(focusId); return; }
+  var s = state.step;
+  var track = h("div", { class: "steps-track", "aria-hidden": "true" });
+  var STEPS = [stepDate, stepReason, stepFinish];
+  for (var i = 0; i < STEPS.length; i++) track.appendChild(h("i", { class: i <= s ? "on" : "" }));
+  residentEl.appendChild(h("div", { class: "steps" }, track, h("span", { class: "small muted", text: "Move-out checklist · Step " + (s + 1) + " of " + STEPS.length })));
+  residentEl.appendChild(h("h1", { id: "stepTitle", tabindex: "-1", text: TITLES[s] }));
+  STEPS[s](); noteProgress(s + 1);
+  focusTo(focusId);
+}
+function focusTo(id) { var f = id && document.getElementById(id); if (f) f.focus(); }
+function go(n) { state.step = n; state.error = ""; renderResident("stepTitle"); window.scrollTo(0, 0); }
+/* Drop-off: the furthest page each visit reached (1 to 3, 4 = submitted), saved as one "progress" record per visit,
+   so the dashboard can show where residents stop. Only the building, apartment and page are kept. Not saved in the demo. */
+var progressId = null, progressMax = 0, progressRecs = [];
+function noteProgress(step) {
+  if (step <= progressMax) return;
+  progressMax = step;
+  if (!db || LINK_MODE) return;
+  if (!progressId) progressId = "P-" + newRef().slice(3) + Date.now().toString(36).toUpperCase();
+  db.collection("progress").doc(progressId).set({ property: PROPERTY.id, unit: RESIDENT.unit.slice(0, 12), step: step, at: new Date().toISOString() }).catch(function () {});
+}
+
+function stepDate() {
+  var t = today(), from = noticeGiven();
+  residentEl.appendChild(h("p", { class: "lede", text: "Choose the day you'll move out." }));
+
+  var date = h("input", { id: "moveOut", type: "date", min: toYMD(t), max: toYMD(addDays(t, MAX_DAYS_AHEAD)), value: state.moveOut,
+    oninput: function () { state.moveOut = date.value; sync(); } });
+  function setDate(d) { state.moveOut = toYMD(d); date.value = state.moveOut; sync(); }
+  /* Shortcuts: the next three month ends at least two weeks away (most US move-outs land on a month end) */
+  var picks = [], m = endOfMonth(addDays(t, 14));
+  for (var i = 0; i < 3; i++) { picks.push(m); m = endOfMonth(addDays(m, 1)); }
+  var chips = h("div", { class: "chips" });
+  picks.forEach(function (p) {
+    chips.appendChild(h("button", { type: "button", class: "chip", "data-ymd": toYMD(p), text: "End of " + p.toLocaleDateString("en-US", { month: "long" }), onclick: function () { setDate(p); } }));
+  });
+  var note = h("div", { class: "note", role: "status" });
+  var cont = h("button", { type: "button", class: "btn primary", text: "Continue", onclick: function () { go(1); } });
+
+  function sync() {
+    var d = parseYMD(state.moveOut), n = d ? diffDays(from, d) : null, ahead = d ? diffDays(t, d) : null;
+    var inRange = d && ahead >= 0 && ahead <= MAX_DAYS_AHEAD;
+    Array.prototype.forEach.call(chips.children, function (c) { c.setAttribute("aria-pressed", c.getAttribute("data-ymd") === state.moveOut ? "true" : "false"); });
+    note.className = "note"; note.textContent = "";
+    if (!d) note.textContent = "We'll confirm your move-out date and any rent due in writing.";
+    else if (!inRange) { note.className = "note warn"; note.textContent = ahead < 0 ? "That date has passed. Pick today or later." : "That's more than a year away. Pick a date within 12 months."; }
+    else note.append(h("b", { text: fmt(d, true) }), " is " + n + " days after your notice. We'll confirm your move-out date and any rent due in writing.");
+    cont.disabled = !(inRange && state.destination);
+  }
+
+  residentEl.appendChild(h("div", { class: "panel" },
+    h("div", { class: "field" }, h("label", { for: "moveOut", text: "Move-out date" }), date), chips, note));
+  /* Where they are moving: tells the operator whether they lost the resident to another landlord or to a house */
+  residentEl.appendChild(choice("Where are you moving to?", null, DESTS,
+    function () { return state.destination || null; }, function (v) { state.destination = v || ""; sync(); }, "dest"));
+  residentEl.appendChild(h("div", { class: "actions" }, cont));
+  sync();
+}
+
+function stepReason() {
+  var c = cat(state.category);
+  residentEl.appendChild(h("p", { class: "lede", text: "Choose the one that mattered most." }));
+  var grid = h("fieldset", { class: "reasons" }, h("legend", { class: "small muted", text: "Main reason", style: "padding:0 0 8px" }));
+  CATS.forEach(function (k) {
+    var input = h("input", { type: "radio", name: "cat", id: "cat-" + k.id, value: k.id, checked: state.category === k.id,
+      onchange: function () {
+        state.category = k.id; state.details = []; state.openToStay = null;
+        renderResident("cat-" + k.id);
+        var more = document.getElementById("more"); if (more && more.scrollIntoView) more.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } });
+    grid.appendChild(h("label", { class: "reason" }, input, h("span", {}, h("b", { text: k.label }), h("small", { text: k.hint }))));
+  });
+  residentEl.appendChild(grid);
+
+  if (c && c.details.length) {
+    var chips = h("div", { class: "chips boxes" });
+    c.details.forEach(function (d) {
+      var b = h("button", { type: "button", class: "chip", id: "det-" + d[0], "aria-pressed": state.details.indexOf(d[0]) > -1 ? "true" : "false", text: d[1],
+        onclick: function () {
+          var i = state.details.indexOf(d[0]);
+          if (i > -1) state.details.splice(i, 1); else state.details.push(d[0]);
+          b.setAttribute("aria-pressed", i > -1 ? "false" : "true");
+        } });
+      chips.appendChild(b);
+    });
+    residentEl.appendChild(h("div", { class: "panel", id: "more" },
+      h("div", {}, h("div", { class: "legend", text: "What best describes it?" }), h("p", { class: "small muted", text: "Choose any that apply." })), chips));
+  } else if (c && c.id === "other") {
+    var txt = h("input", { id: "otherText", type: "text", maxlength: "120", value: state.otherText, placeholder: "For example: short-term stay ended, moving into work housing",
+      oninput: function () { state.otherText = txt.value; next.disabled = !ok(); } });
+    residentEl.appendChild(h("div", { class: "panel", id: "more" }, h("div", { class: "field" }, h("label", { for: "otherText", text: "What's the reason?" }), txt)));
+  }
+  /* Once a reason is chosen: the follow-up question (only for reasons the operator can act on) and an optional note */
+  if (c && c.ask) {
+    residentEl.appendChild(choice(c.ask, "Saying yes doesn't change or delay your move-out.", [[true, "Yes, contact me"], [false, "No thanks"]],
+      function () { return state.openToStay; }, function (v) { state.openToStay = v; }, "stay"));
+  }
+  if (c) {
+    var ta = h("textarea", { id: "comment", maxlength: "500", rows: "3", style: "min-height:92px", oninput: function () { state.comment = ta.value; } });
+    ta.value = state.comment;
+    residentEl.appendChild(h("div", { class: "panel" }, h("div", { class: "field" }, h("label", { for: "comment", text: "Anything else you'd like us to know?" }), ta)));
+  }
+  function ok() { return !!c && (c.id !== "other" || state.otherText.trim().length > 1); }
+  var next = h("button", { type: "button", class: "btn primary", text: "Continue", disabled: !ok(), onclick: function () { go(2); } });
+  residentEl.appendChild(h("div", { class: "actions" }, h("button", { type: "button", class: "btn", text: "Back", onclick: function () { go(0); } }), next));
+}
+
+function choice(labelText, sub, options, get, set, idPrefix) {
+  var chips = h("div", { class: "chips boxes radios" });
+  options.forEach(function (o) {
+    var b = h("button", { type: "button", class: "chip", id: idPrefix + "-" + o[0], "aria-pressed": get() === o[0] ? "true" : "false", text: o[1],
+      onclick: function () {
+        set(get() === o[0] ? null : o[0]);
+        Array.prototype.forEach.call(chips.children, function (x, i) { x.setAttribute("aria-pressed", get() === options[i][0] ? "true" : "false"); });
+      } });
+    chips.appendChild(b);
+  });
+  return h("div", { class: "panel" }, h("div", {}, h("div", { class: "legend", text: labelText }), sub ? h("p", { class: "small muted", text: sub }) : null), chips);
+}
+
+/* Page 3: check-out details, a short summary of the answers, then confirm and submit */
+function stepFinish() {
+  var d = parseYMD(state.moveOut), n = diffDays(noticeGiven(), d), r = reasonText(state);
+  residentEl.appendChild(h("p", { class: "lede", text: "This helps us plan your check-out and return your security deposit promptly." }));
+  residentEl.appendChild(choice("Would you like a visit before you move out?", "We'll point out anything that could affect your deposit while there's still time to put it right.",
+    [[true, "Yes, book a visit"], [false, "No thanks"]], function () { return state.visit; }, function (v) { state.visit = v; }, "visit"));
+
+  /* Key handover: assumed to be the move-out date, with a Change link for an earlier day. The time is agreed later. */
+  var keyPanel = h("div", { class: "panel" }), keyEditing = !!state.keyDate;
+  function drawKeys(focus) {
+    keyPanel.textContent = "";
+    var k = parseYMD(validKeyDate(state.keyDate, state.moveOut)) || d;
+    keyPanel.appendChild(h("div", { class: "legend", text: "Handing back your keys" }));
+    if (!keyEditing) {
+      keyPanel.appendChild(h("div", { class: "keyline" }, h("span", {}, "On ", h("b", { text: fmt(k, true) }), k.getTime() === d.getTime() ? ", your move-out date." : "."),
+        h("button", { type: "button", class: "btn link", id: "keyChange", text: "Change", "aria-label": "Change the day you hand back your keys",
+          onclick: function () { keyEditing = true; drawKeys(true); } })));
+      keyPanel.appendChild(h("p", { class: "small muted", text: "We'll confirm a time with you nearer the day." }));
+      return;
+    }
+    var kd = h("input", { id: "keyDate", type: "date", min: toYMD(today()), max: state.moveOut, value: state.keyDate || state.moveOut,
+      oninput: function () { state.keyDate = kd.value === state.moveOut ? "" : kd.value; keyNote(); } });
+    var kdNote = h("p", { class: "note warn", role: "status" });
+    function keyNote() {
+      var kk = parseYMD(kd.value), bad = kk && (kk > d || kk < today());
+      kdNote.hidden = !bad;
+      kdNote.textContent = !bad ? "" : kk > d ? "That's after your move-out date. Choose " + fmt(d) + " or earlier." : "That date has passed. Choose today or later.";
+    }
+    keyPanel.appendChild(h("div", { class: "field" }, h("label", { for: "keyDate", text: "What day will you hand back your keys?" }),
+      h("p", { class: "small muted", text: "Any day up to " + fmt(d, true) + ", your move-out date. We'll confirm a time with you nearer the day." }), kd, kdNote));
+    keyNote();
+    if (focus) kd.focus();
+  }
+  drawKeys(false);
+  residentEl.appendChild(keyPanel);
+
+  var fa = h("textarea", { id: "forward", maxlength: "300", autocomplete: "street-address", rows: "3", style: "min-height:92px", oninput: function () { state.forwardAddress = fa.value; } });
+  fa.value = state.forwardAddress;
+  residentEl.appendChild(h("div", { class: "panel" }, h("div", { class: "field" }, h("label", { for: "forward", text: "Forwarding address" }),
+    h("p", { class: "small muted", text: "For your security deposit refund and any mail that arrives after you leave. You can add it later." }), fa)));
+  residentEl.appendChild(h("div", { class: "note" }, h("b", { text: "Your security deposit. " }),
+    "After check-out we'll send you an itemized list of any deductions and return the rest within the time your state requires. We'll never ask for bank details on this page or by email."));
+
+  /* Summary of the earlier pages, then confirm */
+  var dl = h("dl", { class: "review" });
+  function row(k, v, step) {
+    dl.append(h("dt", { text: k }), h("dd", { text: v }), h("dd", {}, step == null ? null : h("button", { type: "button", class: "btn link", text: "Change", "aria-label": "Change " + k.toLowerCase(), onclick: function () { go(step); } })));
+  }
+  row("Resident", RESIDENT.name + ", Apartment " + RESIDENT.unit, null);
+  row("Move-out date", fmt(d, true) + " (" + n + " days' notice)", 0);
+  if (state.openToStay != null) row("Follow-up", state.openToStay ? "Yes, contact me" : "No thanks", 1);
+  if (state.comment.trim()) row("Your note", state.comment.trim(), 1);
+  residentEl.appendChild(h("div", { class: "panel" }, h("h2", { text: "Check out details" }), dl,
+    h("p", { class: "small muted", text: "Submitting this is your written notice to move out on this date. If others are named on your lease, the office will confirm whether they need to give notice too." })));
+
+  var submit = h("button", { type: "button", class: "btn primary", text: state.saving ? "Submitting…" : "Submit form", disabled: !state.confirm || state.saving, onclick: submitNotice });
+  var cb = h("input", { type: "checkbox", id: "confirm", checked: state.confirm, onchange: function () { state.confirm = cb.checked; submit.disabled = !state.confirm || state.saving; } });
+  residentEl.appendChild(h("label", { class: "check", for: "confirm" }, cb, h("span", { text: "I confirm I'm giving notice to move out of Apartment " + RESIDENT.unit + " on " + fmt(d) + "." })));
+  if (state.error) residentEl.appendChild(h("p", { class: "error", role: "alert", text: state.error }));
+  residentEl.appendChild(h("div", { class: "actions" }, h("button", { type: "button", class: "btn", text: "Back", onclick: function () { go(1); } }), submit));
+}
+
+function reasonText(n) {
+  var c = cat(n.category), parts = (n.details || []).map(function (d) { return detailLabel(c, d); }).filter(Boolean);
+  if (n.category === "other" && n.otherText) parts.push(n.otherText);
+  return { main: c ? c.label : "Not given", sub: parts.join(", ") };
+}
+
+function buildNotice() {
+  var d = parseYMD(state.moveOut), c = cat(state.category);
+  return {
+    ref: newRef(), property: PROPERTY.id, area: PROPERTY.area, status: "complete", name: RESIDENT.name.slice(0, 80), unit: RESIDENT.unit.slice(0, 12),
+    submittedAt: new Date().toISOString(), noticeDate: toYMD(noticeGiven()), moveOut: state.moveOut, noticeDays: diffDays(noticeGiven(), d),
+    visit: state.visit, keyDate: validKeyDate(state.keyDate || state.moveOut, state.moveOut), keyTime: "", forwardAddress: state.forwardAddress.trim().slice(0, 300),
+    category: state.category, control: c.control, details: state.details.slice(0, 8),
+    otherText: state.category === "other" ? state.otherText.trim().slice(0, 120) : "",
+    destination: state.destination || "", openToStay: state.openToStay, comment: state.comment.trim().slice(0, 500), lastStep: 4
+  };
+}
+function saveNotice(n) {
+  if (!db) { localNotices.push(n); return Promise.resolve(false); }
+  var ref = db.collection("notices").doc(n.ref);
+  return ref.set(n).catch(function (e) {
+    if (e && e.code === "unavailable") return new Promise(function (res) { setTimeout(res, 600 + Math.random() * 600); }).then(function () { return ref.set(n); });
+    throw e;
+  }).then(function () { return true; });
+}
+function submitNotice() {
+  if (state.saving) return;
+  var n = buildNotice();
+  state.saving = true; state.error = ""; renderResident();
+  saveNotice(n).then(function (stored) {
+    state.saving = false; state.submitted = { notice: n, stored: stored }; noteProgress(4);
+    renderResident("stepTitle"); window.scrollTo(0, 0); if (!insightsEl.hidden) renderInsights();
+  }, function () {
+    state.saving = false;
+    state.error = "We couldn't save your checklist. Try again, or email the office directly so your move-out date is on record in writing.";
+    renderResident();
+  });
+}
+
+function renderDone() {
+  var n = state.submitted.notice, d = parseYMD(n.moveOut);
+  residentEl.appendChild(h("div", { class: "confirm-panel" },
+    h("h1", { id: "stepTitle", tabindex: "-1", text: "Checklist complete" }),
+    h("div", {}, h("div", { class: "label", text: "Your reference" }), h("div", { class: "ref", text: n.ref })),
+    state.submitted.stored ? null : h("p", { class: "note warn", text: LINK_MODE ? "Demo: nothing was sent or saved." : "Preview mode: this checklist is kept only until the page closes because storage isn't available in this view." })));
+  residentEl.appendChild(h("p", { class: "lede", text: "Thanks, " + RESIDENT.firstName + ". Your move-out date is " + fmt(d, true) + ". Keep your reference in case you need to contact us." }));
+  var keyStep = "On " + fmt(parseYMD(n.keyDate) || d) + ", hand back your keys. We'll confirm the time nearer the day.";
+  residentEl.appendChild(h("div", { class: "panel" }, h("h2", { text: "What happens next" }),
+    h("ol", { class: "next" },
+      h("li", { text: "We'll confirm your move-out date, notice period and any rent due in writing." }),
+      n.openToStay ? h("li", { text: "Someone will contact you about your options, as you asked." }) : null,
+      h("li", { text: n.visit ? "We'll contact you to book your visit before you move out." : "If you'd like a visit before you move out, reply to our email and we'll book one." }),
+      h("li", { text: keyStep }),
+      h("li", { text: (n.forwardAddress ? "" : "Send us your forwarding address when you have it. ") + "After check-out we'll send an itemized list of any deductions and return your security deposit." }))));
+  residentEl.appendChild(h("p", { class: "small muted", text: "Changed your mind? Once notice is given you can stay only if the office agrees in writing, so get in touch as soon as you can." }));
+}
+
+/* ---------- Operator view ---------- */
+/* A notice is recorded when staff reply to it. status "complete" means the resident finished the checklist;
+   "pending" means they haven't. A pending notice may still carry a reason read from the resident's email
+   (reasonSource "email"), or none at all. Records saved before this field existed are completed checklists. */
+function clean(raw) {
+  if (!raw || !parseYMD(raw.moveOut)) return null;
+  var pending = raw.status === "pending", c = cat(canonCat(raw.category));
+  if (!c && !pending) return null;
+  return { ref: str(raw.ref, 12), property: str(raw.property, 60), area: str(raw.area, 80),
+    status: pending ? "pending" : "complete", reasonSource: !c ? "" : pending ? "email" : "checklist",
+    name: str(raw.name, 80), unit: str(raw.unit, 12), submittedAt: str(raw.submittedAt, 30), moveOut: raw.moveOut,
+    noticeDays: typeof raw.noticeDays === "number" ? raw.noticeDays : 0, category: c ? c.id : "",
+    details: c ? canonDetails(c, raw.details) : [], lastStep: typeof raw.lastStep === "number" ? raw.lastStep : null,
+    otherText: str(raw.otherText, 120), destination: destLabel(LEGACY_DEST[raw.destination] || raw.destination) ? (LEGACY_DEST[raw.destination] || raw.destination) : "",
+    openToStay: raw.openToStay === true ? true : raw.openToStay === false ? false : null, comment: str(raw.comment, 500),
+    noticeDate: parseYMD(raw.noticeDate) ? raw.noticeDate : "", visit: raw.visit === true ? true : raw.visit === false ? false : null,
+    keyDate: validKeyDate(raw.keyDate, raw.moveOut), keyTime: keyTimeLabel(raw.keyTime) ? raw.keyTime : "", forwardAddress: str(raw.forwardAddress, 300) };
+}
+/* What residents write in the free-text note, keyed by the sub-reason it goes with ("" = any). Example data only. */
+var SAMPLE_COMMENTS = {
+  rent: [["increase", "My rent went up $150 a month. I understand costs go up, but that's more than my raise."],
+    ["increase", "I'd have stayed for a smaller increase, honestly. Nobody asked."],
+    ["value", "Found a similar apartment ten minutes away for $200 a month less."],
+    ["fees", "The amenity fee went up again and the gym was closed for half the year."],
+    ["budget", "Utilities on top of the rent have made it too much on one income."],
+    ["", "Happy here otherwise. If the rent had stayed closer to last year's I'd have stayed."]],
+  condition: [["slow", "Reported the leak in the bedroom ceiling three times since March. It keeps coming back."],
+    ["slow", "The heat went out twice last winter and the AC failed in July."],
+    ["pests", "Mold on the bathroom ceiling and around the windows. Not good with a toddler."],
+    ["slow", "It took six weeks to get the dishwasher fixed."],
+    ["dated", "The apartment's tired now: carpets, kitchen countertops. Newer buildings nearby are better value."],
+    ["pests", "Mice in the kitchen since the summer."]],
+  community: [["noise", "The apartment above has parties most weekends. I've raised it twice."],
+    ["noise", "An ongoing problem with a neighbor that never got resolved."],
+    ["safety", "The bike room was broken into and nothing changed afterwards."],
+    ["parking", "There's never any visitor parking."],
+    ["parking", "Front desk hours were cut and packages keep going missing."],
+    ["parking", "Hallways and the trash room are often a mess."]],
+  service: [["comms", "Emails to the office often go unanswered for a week."],
+    ["billing", "I was charged twice for the same month and it took weeks to sort out."],
+    ["comms", "The new rule about bikes on balconies came with no warning."],
+    ["staff", "The manager has changed three times this year. Nobody knows our history."]],
+  space: [["bigger", "We're having a baby in the spring and need a second bedroom."],
+    ["bigger", "Moving in with my partner, so we need more room."],
+    ["smaller", "Too much space now the kids have left."],
+    ["bigger", "Working from home full time now and need a proper office."],
+    ["pets", "Our new dog needs more space than an apartment."],
+    ["pets", "I need a first-floor apartment after my surgery."],
+    ["", "I'd have moved to a two-bedroom here if one had been free."]],
+  home: [["", "Finally bought our first place. Thanks for having us."],
+    ["", "We close on the house at the end of the month."],
+    ["", "Bought a house in the suburbs with a yard."]],
+  relocate: [["", "New job in Denver starting in February."],
+    ["", "My company is transferring me to the Seattle office."],
+    ["", "Moving back to be near my parents in Ohio."],
+    ["", "Our daughter starts kindergarten in the fall and we've found somewhere near it."],
+    ["", "Splitting up with my partner, and neither of us can afford to stay on our own."],
+    ["", "Retiring and moving to the coast."],
+    ["", "I need to be closer to my mom, who isn't well."],
+    ["", "Traveling for a year."]],
+  other: [["", "Thanks for everything. The team has been great."]]
+};
+/* A note that matches the resident's first sub-reason, or a general one for the reason */
+function sampleComment(catId, det, pick) {
+  var all = SAMPLE_COMMENTS[catId] || [], m = all.filter(function (x) { return det.length && x[0] === det[0]; });
+  if (!m.length) m = all.filter(function (x) { return x[0] === ""; });
+  return m.length ? pick(m)[1] : "";
+}
+var SAMPLE_ADDRESSES = ["2214 Oak Hollow Dr, Round Rock, TX 78664", "Apt 3, 41 Linden St, Denver, CO 80206", "9 Larch Ct, Naperville, IL 60540",
+  "118 Mill Rd, Columbus, OH 43215", "4 Station Ln, Portland, OR 97209", "Apt 12, 600 W Lake St, Chicago, IL 60661",
+  "57 Kingsway Ave, Seattle, WA 98109", "31 Chestnut Ave, San Antonio, TX 78209", "6 Orchard Way, Boulder, CO 80302",
+  "15 Harbor Blvd, Oceanside, CA 92054", "Apt 8, 2 Canal St, Atlanta, GA 30303", "Overseas for now. I'll email a US address when I have one."];
+var SAMPLE_FIRST = ["Amara", "Marco", "Sana", "Linh", "Daniel", "Karim", "Rosa", "Priya", "Owen", "Grace", "Tomasz", "Chloe", "James", "Aisha", "Ben",
+  "Fatima", "Liam", "Hannah", "Kwame", "Sophie", "Ravi", "Ella", "Mateo", "Zainab", "Tom", "Mei", "Joe", "Leah", "Callum", "Niamh"];
+
+/* About three years of example history for each building in PORTFOLIO, at its own perYear rate (about 4 a month for Maple Court),
+   busier in summer. Seeded per building, so it looks the same on every load. Each building has its own reason mix
+   (Maple Court leans to rent, Riverside to repairs, The Foundry to moving away, Harbor View to the building and service). About 80% complete the checklist;
+   for about half of the rest, the reason comes from their email. Recent notices are less often complete,
+   because those residents haven't got round to it yet. */
+
+function hasReason(n) { return !!n.category; }
+function isComplete(n) { return n.status !== "pending"; }
+var SAMPLE_CACHE = null;
+function sampleNotices() {
+  if (SAMPLE_CACHE && SAMPLE_CACHE.day === toYMD(today())) return SAMPLE_CACHE.list;
+  var list = [];   // same shape as saved notices
+  PORTFOLIO.forEach(function (p, i) { list = list.concat(buildSample(p, i).map(clean).filter(Boolean)); });
+  SAMPLE_CACHE = { day: toYMD(today()), list: list };
+  return list;
+}
+function buildSample(prop, idx) {
+  var off = idx * 7919;
+  var seed = 20261 + off; function rnd() { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; }
+  var seed2 = 4471 + off; function rnd2() { seed2 = seed2 * 48271 % 2147483647; return (seed2 - 1) / 2147483646; }   // check-out answers
+  function pickW(pairs) { var tot = 0, i, r; for (i = 0; i < pairs.length; i++) tot += pairs[i][1]; r = rnd() * tot;
+    for (i = 0; i < pairs.length; i++) { r -= pairs[i][1]; if (r < 0) return pairs[i][0]; } return pairs[0][0]; }
+  function any(arr) { return arr[Math.floor(rnd() * arr.length)]; }
+  var MIX = prop.mix;
+  var SEASON = [0.6, 0.6, 0.8, 0.9, 1.1, 1.3, 1.45, 1.4, 1.1, 0.9, 0.7, 0.5];   // Jan..Dec
+  var LAST = ["Okafor", "Rossi", "Patel", "Nguyen", "Brown", "Haddad", "Silva", "Cohen", "Dubois", "Morgan", "Park", "Ivanov", "Mensah", "Larsen",
+    "Romero", "Tanaka", "Singh", "Kelly", "Ahmed", "Chen", "Novak", "Castillo", "Walsh", "Osei", "Hughes", "Kowalski", "Murphy", "Ali", "Evans", "Costa"];
+  var t = today(), perMonth = prop.perYear / 12, out = [];
+  var seed4 = 31337 + off; function rnd4() { seed4 = seed4 * 40692 % 2147483651; return (seed4 % 100000) / 100000; }   // who completes
+  var seed3 = 90127 + off; function rnd3() { seed3 = seed3 * 69621 % 2147483647; return (seed3 - 1) / 2147483646; }   // notes and addresses
+  function any3(arr) { return arr[Math.floor(rnd3() * arr.length)]; }
+  var seed5 = 7741 + off; function rnd5() { seed5 = seed5 * 48271 % 2147483647; return (seed5 - 1) / 2147483646; }   // where non-completers stopped
+  /* Furthest page reached by residents who didn't submit: 0 never opened the link, 1 to 3 left on that page */
+  /* Where they move to: [another apartment, a house] shares by reason; the rest is "somewhere else or not sure" */
+  var DEST_P = { rent: [0.82, 0.1], condition: [0.8, 0.12], community: [0.78, 0.14], service: [0.8, 0.12], space: [0.5, 0.42], home: [0.04, 0.93], relocate: [0.5, 0.22], other: [0.3, 0.12] };
+  function sampleDest(id) { var p = DEST_P[id] || [0.6, 0.2], r = rnd5(); return r < p[0] ? "apt" : r < p[0] + p[1] ? "house" : "other"; }
+  function stopPage() { var r = rnd5(); return r < 0.45 ? 0 : r < 0.7 ? 1 : r < 0.9 ? 2 : 3; }
+  function sampleRef() { var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; for (var i = 0; i < 6; i++) s += a[Math.floor(rnd3() * a.length)]; return "MO-" + s; }
+  for (var m = 35; m >= 0; m--) {
+    var first = new Date(t.getFullYear(), t.getMonth() - m, 1), len = endOfMonth(first).getDate(), days = m === 0 ? t.getDate() : len;
+    var count = Math.max(1, Math.round(perMonth * SEASON[first.getMonth()] * days / len + (rnd() - 0.5) * 2));
+    for (var j = 0; j < count; j++) {
+      var sub = new Date(first.getFullYear(), first.getMonth(), 1 + Math.floor(rnd() * days));
+      var c = cat(pickW(prop.recentMix && diffDays(sub, t) < 365 ? prop.recentMix : MIX)), det = [];   // recentMix: a trend in the last year
+      if (c.details.length) { det.push(any(c.details)[0]); if (rnd() < 0.3) { var d2 = any(c.details)[0]; if (det.indexOf(d2) < 0) det.push(d2); } }
+      /* Most move out at the end of a month about two months out; a few sooner */
+      var target = rnd() < 0.15 ? addDays(sub, 15 + Math.floor(rnd() * 20)) : addDays(sub, 60 + Math.floor(rnd() * 35));
+      var endD = nextPeriodEnd(addDays(target, -1)), nd = diffDays(sub, endD);
+      var future = endD > t;   // residents still to move out have usually not sent a forwarding address yet
+      var age = diffDays(sub, t), doneChance = age < 7 ? 0.35 : age < 21 ? 0.65 : 0.8;
+      if (rnd4() >= doneChance) {
+        /* Didn't complete the checklist. About half said why in their email; the end date is the one staff recorded. */
+        var fromEmail = rnd4() < 0.5;
+        out.push({ ref: sampleRef(), property: prop.id, area: prop.area, status: "pending", name: any(SAMPLE_FIRST) + " " + any(LAST),
+          unit: (1 + Math.floor(rnd() * 10)) + String(1 + Math.floor(rnd() * 15)).padStart(2, "0"),
+          submittedAt: sub.toISOString(), moveOut: toYMD(endD), noticeDays: nd, category: fromEmail ? c.id : "", details: [], otherText: "",
+          destination: "", openToStay: null, comment: "", noticeDate: toYMD(sub), visit: null, keyDate: "", keyTime: "", forwardAddress: "", lastStep: stopPage() });
+        continue;
+      }
+      out.push({ ref: sampleRef(), property: prop.id, area: prop.area, status: "complete", name: any(SAMPLE_FIRST) + " " + any(LAST),
+        unit: (1 + Math.floor(rnd() * 10)) + String(1 + Math.floor(rnd() * 15)).padStart(2, "0"),
+        submittedAt: sub.toISOString(), moveOut: toYMD(endD), noticeDays: nd, category: c.id, details: det,
+        otherText: c.id === "other" ? any(["Moving into work housing", "Short-term stay ended", "Going abroad to study", "Moving into student halls"]) : "",
+        destination: sampleDest(c.id), openToStay: c.ask ? pickW([[true, 35], [false, 40], [null, 25]]) : null,
+        comment: rnd3() < 0.5 ? sampleComment(c.id, det, any3) : "",
+        noticeDate: toYMD(sub), visit: rnd2() < 0.45 ? true : rnd2() < 0.6 ? false : null, keyTime: "", lastStep: 4,
+        keyDate: toYMD(addDays(endD, -[0, 0, 0, 0, 0, 1, 2, 3, 6][Math.floor(rnd2() * 9)])),
+        forwardAddress: rnd3() < (future ? 0.35 : 0.85) ? any3(SAMPLE_ADDRESSES) : "" });
+    }
+  }
+  return out;
+}
+function tally(list, keyFn) {
+  var m = {}; list.forEach(function (x) { [].concat(keyFn(x)).forEach(function (k) { if (k) m[k] = (m[k] || 0) + 1; }); });
+  return Object.keys(m).map(function (k) { return [k, m[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+}
+function barList(rows, total, clsFn) {
+  var max = rows.length ? rows[0][1] : 1, box = h("div", { class: "bars" });
+  rows.forEach(function (r) {
+    var fill = h("i", { class: clsFn(r) }); fill.style.width = Math.max(3, r[1] / max * 100) + "%";
+    box.appendChild(h("div", { class: "bar-row" }, h("span", { text: r[2] }), h("div", { class: "rail" }, fill),
+      h("span", { class: "val", text: r[1] + " · " + Math.round(r[1] / total * 100) + "%" })));
+  });
+  return box;
+}
+/* Two bars side by side: this building first (with its likely range), then the peer group, portfolio or year-ago figure.
+   rows: [{ who, v, text, r (range or null), peer }], drawn on a 0..max scale. */
+function duo(rows, max) {
+  var box = h("div", { class: "duo", "aria-hidden": "true" });
+  rows.forEach(function (x) {
+    var fill = h("i", { class: "fill" }), rail = h("div", { class: "rail2" }, fill);
+    fill.style.width = (x.v == null ? 0 : Math.min(100, x.v / max * 100)) + "%";
+    if (x.r) { var rg = h("i", { class: "rng" }); rg.style.left = x.r[0] / max * 100 + "%"; rg.style.width = Math.max(0.5, (Math.min(x.r[1], max) - x.r[0]) / max * 100) + "%"; rail.appendChild(rg); }
+    box.appendChild(h("div", { class: "dbar" + (x.peer ? " peer" : "") }, h("span", { class: "who", text: x.who }), rail, h("span", { class: "num", text: x.text })));
+  });
+  return box;
+}
+function duoLegend(here, other, withRange) {
+  var l = h("div", { class: "legend-row" });
+  l.append(h("span", {}, h("i", { class: "sw here-sw" }), here), h("span", {}, h("i", { class: "sw peer-sw" }), other));
+  if (withRange) l.append(h("span", {}, h("i", { class: "rng-sw" }), "Likely range"));
+  return l;
+}
+/* The share of known reasons in each control group, as one stacked bar */
+function splitBar(groupCounts, n) {
+  var bar = h("div", { class: "split", role: "img", "aria-label": GROUPS.map(function (g) { return CONTROL_LABEL[g] + " " + pctOf(groupCounts[g] || 0, n) + "%"; }).join(", ") });
+  GROUPS.forEach(function (g) {
+    var p = n ? (groupCounts[g] || 0) / n * 100 : 0; if (!p) return;
+    var seg = h("i", { class: g, title: CONTROL_LABEL[g] + ": " + Math.round(p) + "%", text: p >= 9 ? Math.round(p) + "%" : "" }); seg.style.width = p + "%"; bar.appendChild(seg);
+  });
+  return bar;
+}
+/* Main reasons under three labelled headings, so it's plain which reasons the operator can act on.
+   Every reason is listed, including ones with no notices, so group membership is always visible. */
+function groupedReasons(list, total) {
+  var counts = {}, max = 1, box = h("div", { class: "groups" });
+  list.forEach(function (n) { counts[n.category] = (counts[n.category] || 0) + 1; });
+  CATS.forEach(function (c) { max = Math.max(max, counts[c.id] || 0); });
+  GROUPS.forEach(function (g) {
+    var cats = CATS.filter(function (c) { return c.control === g; }).sort(function (a, b) { return (counts[b.id] || 0) - (counts[a.id] || 0); });
+    var gn = cats.reduce(function (a, c) { return a + (counts[c.id] || 0); }, 0);
+    var sw = h("i", { class: "sw" }); sw.style.background = "var(--c-" + g + ")";
+    var bars = h("div", { class: "bars" });
+    cats.forEach(function (c) {
+      var k = counts[c.id] || 0, fill = h("i", { class: g }); fill.style.width = (k ? Math.max(3, k / max * 100) : 0) + "%";
+      bars.appendChild(h("div", { class: "bar-row" }, h("span", { text: c.label }), h("div", { class: "rail" }, fill),
+        h("span", { class: "val", text: k + " · " + Math.round(k / total * 100) + "%" })));
+    });
+    box.appendChild(h("div", { class: "group group-" + g },
+      h("div", { class: "group-head" }, h("span", { class: "group-name" }, sw, h("b", { text: CONTROL_LABEL[g] })),
+        h("span", { class: "val", text: gn + " · " + Math.round(gn / total * 100) + "%" })),
+      h("p", { class: "small muted", text: CONTROL_HINT[g] }), bars));
+  });
+  return box;
+}
+function panel(title, sub) {
+  var p = h("section", { class: "panel" }, h("div", {}, h("h2", { text: title }), sub ? h("p", { class: "small muted", text: sub }) : null));
+  for (var i = 2; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]);
+  return p;
+}
+
+function monthKey(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function monthLabel(key, long) { var p = key.split("-"); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString("en-US", long ? { month: "long", year: "numeric" } : { month: "short" }); }
+var GROUPS = ["yes", "partly", "no"];
+/* Reason shares use only notices with a known reason (nR). Checklist-only answers (open to staying, notice
+   length) use only completed checklists (nC). total counts every notice recorded. */
+function summarize(list) {
+  var R = list.filter(hasReason), C = list.filter(isComplete), r = R.length, c = C.length;
+  var s = { total: list.length, nR: r, nC: c, counts: {}, shares: {}, groupCounts: {}, groups: {}, control: null, openN: 0, open: null, nD: 0, aptN: 0, apt: null, avg: null, sd: null };
+  if (r) {
+    CATS.forEach(function (k) { s.counts[k.id] = R.filter(function (n) { return n.category === k.id; }).length; s.shares[k.id] = s.counts[k.id] / r * 100; });
+    GROUPS.forEach(function (g) { s.groupCounts[g] = R.filter(function (n) { return cat(n.category).control === g; }).length; s.groups[g] = s.groupCounts[g] / r * 100; });
+    s.control = s.groups.yes;
+  }
+  if (c) {
+    s.openN = C.filter(function (n) { return n.openToStay === true; }).length; s.open = s.openN / c * 100;
+    /* Moving to another apartment: of completed checklists that said where they are moving (nD) */
+    s.nD = C.filter(function (n) { return DEST_SHORT[n.destination]; }).length;
+    s.aptN = C.filter(function (n) { return n.destination === "apt"; }).length; s.apt = s.nD ? s.aptN / s.nD * 100 : null;
+    s.avg = C.reduce(function (a, n) { return a + n.noticeDays; }, 0) / c;
+    s.sd = Math.sqrt(C.reduce(function (a, n) { return a + Math.pow(n.noticeDays - s.avg, 2); }, 0) / Math.max(1, c - 1));
+  }
+  return s;
+}
+function pctOf(k, n) { return n ? Math.round(k / n * 100) : 0; }
+/* Area figures are the average of each property's own figures, so one large building can't set "the area" */
+function areaSummary(list) {
+  var byProp = {};
+  list.forEach(function (n) { (byProp[n.property] = byProp[n.property] || []).push(n); });
+  var sums = Object.keys(byProp).map(function (k) { return summarize(byProp[k]); }).filter(function (s) { return s.nR && s.nC; });
+  if (!sums.length) return null;
+  function avg(f) { return sums.reduce(function (a, s) { return a + f(s); }, 0) / sums.length; }
+  var A = { total: list.length, props: sums.length, shares: {}, groups: {} };
+  CATS.forEach(function (c) { A.shares[c.id] = avg(function (s) { return s.shares[c.id]; }); });
+  GROUPS.forEach(function (g) { A.groups[g] = avg(function (s) { return s.groups[g]; }); });
+  A.control = A.groups.yes; A.open = avg(function (s) { return s.open; }); A.apt = avg(function (s) { return s.apt || 0; }); A.avg = avg(function (s) { return s.avg; });
+  return A;
+}
+/* 95% Wilson range for k of n, in percent: where the true share plausibly sits given a small sample */
+function wilson(k, n) {
+  if (!n) return null;
+  var z = 1.96, p = k / n, d = 1 + z * z / n, c = (p + z * z / (2 * n)) / d, m = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d;
+  return [Math.max(0, c - m) * 100, Math.min(1, c + m) * 100];
+}
+/* A difference is called only when the area figure falls outside this property's range */
+function verdict(range, area) { if (!range || area == null) return null; return area < range[0] ? "Higher" : area > range[1] ? "Lower" : "In line"; }
+function firstOfMonth(key) { var p = key.split("-"); return new Date(+p[0], +p[1] - 1, 1); }
+var selMonth = null, monthAnchor = null;   // selMonth: "all" or { from, to } month keys
+var selProperty = PROPERTY.id;              // a PORTFOLIO id, or "all" for the whole portfolio
+var cmpMode = "peer";                       // "peer" (area or portfolio buildings) or "yoy" (same months a year earlier)
+var dataset = "example";   // the operator view opens on the example building; "real" shows submitted notices
+
+function renderInsights(focusId) {
+  insightsEl.textContent = "";
+  var cleaned = notices.concat(localNotices).map(clean).filter(Boolean);
+  /* own: this operator's buildings (records saved before the portfolio existed belong to the first property);
+     others: anyone else's buildings, used only for combined area figures */
+  var own = cleaned.filter(function (n) { return !n.property || propById(n.property); })
+    .map(function (n) { if (!n.property) { n.property = PROPERTY.id; n.area = PROPERTY.area; } return n; });
+  var others = cleaned.filter(function (n) { return n.property && !propById(n.property); });
+  var isSample = dataset === "example", pool = isSample ? sampleNotices() : own;
+  var prop = selProperty === "all" ? null : (propById(selProperty) || PROPERTY);
+  if (prop) others = others.filter(function (n) { return n.area === prop.area; });
+  var base = prop ? pool.filter(function (n) { return n.property === prop.id; }) : pool;
+
+  /* Period: the month a notice was received */
+  var now = today(), curKey = monthKey(now), counts = {}, earliest = curKey;
+  base.forEach(function (n) { var k = monthKey(n.submittedAt); if (k) { counts[k] = (counts[k] || 0) + 1; if (k < earliest) earliest = k; } });
+  var months = [];
+  for (var i = 0; i < 12; i++) { var k = monthKey(new Date(now.getFullYear(), now.getMonth() - i, 1)); if (i >= 6 && k < earliest) break; months.unshift(k); }
+  /* Selection: "all", or a run of shown months { from, to } (one month when from === to) */
+  if (selMonth === null || (selMonth !== "all" && (months.indexOf(selMonth.from) < 0 || months.indexOf(selMonth.to) < 0))) selMonth = { from: curKey, to: curKey };
+  var selKeys = selMonth === "all" ? null : months.slice(months.indexOf(selMonth.from), months.indexOf(selMonth.to) + 1);
+  function inPeriod(n) { return selMonth === "all" || selKeys.indexOf(monthKey(n.submittedAt)) > -1; }
+  var list = base.filter(inPeriod), total = list.length;
+  var periodName = selMonth === "all" ? "all time" : selKeys.length === 1 ? monthLabel(selMonth.from, true)
+    : (selMonth.from.slice(0, 4) === selMonth.to.slice(0, 4) ? firstOfMonth(selMonth.from).toLocaleDateString("en-US", { month: "long" }) : monthLabel(selMonth.from, true)) + " to " + monthLabel(selMonth.to, true);
+  function setRange(a, b) { selMonth = a <= b ? { from: a, to: b } : { from: b, to: a }; }
+
+  var copyBtn = h("button", { type: "button", class: "btn", text: "Copy as CSV", onclick: function () {
+    var head = ["ref", "property", "unit", "resident", "submitted", "move_out", "notice_days", "moving_to", "reason", "control", "details", "open_to_staying", "comment", "notice_given", "pre_move_out_visit", "key_handover_date", "forwarding_address", "checklist", "reason_source"];
+    var lines = [head].concat(list.map(function (n) {
+      var r = reasonText(n), c = cat(n.category);
+      return [n.ref, (propById(n.property) || PROPERTY).name, n.unit, n.name, n.submittedAt.slice(0, 10), n.moveOut, n.noticeDays, DEST_SHORT[n.destination] || "", c ? r.main : "", c ? CONTROL_LABEL[c.control] : "", r.sub, n.openToStay == null ? "" : n.openToStay ? "yes" : "no", n.comment,
+        n.noticeDate, n.visit == null ? "" : n.visit ? "yes" : "no", n.keyDate, n.forwardAddress, isComplete(n) ? "complete" : "not completed", n.reasonSource];
+    })).map(function (row) { return row.map(function (v) { v = String(v == null ? "" : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }).join(","); });
+    navigator.clipboard.writeText(lines.join("\n")).then(function () { copyBtn.textContent = "Copied"; }, function () { copyBtn.textContent = "Couldn't copy"; });
+    setTimeout(function () { copyBtn.textContent = "Copy as CSV"; }, 2000);
+  } });
+  insightsEl.appendChild(h("div", { class: "ops-head" },
+    h("div", { class: "stack tight" }, h("h1", { text: "Move-out notices" }),
+      (function () {
+        /* Property picker: one building, or the whole portfolio */
+        var s = h("select", { id: "propPick", "aria-label": "Property", onchange: function () { selProperty = s.value; renderInsights("propPick"); } });
+        var allO = h("option", { value: "all", text: "All properties (" + PORTFOLIO.length + " buildings, " + pool.length + " notices)" });
+        if (!prop) allO.selected = true; s.appendChild(allO);
+        PORTFOLIO.forEach(function (p) {
+          var nP = pool.filter(function (n) { return n.property === p.id; }).length;
+          var o = h("option", { value: p.id, text: p.name + " · " + p.area + " (" + nP + ")" }); if (prop && prop.id === p.id) o.selected = true; s.appendChild(o);
+        });
+        return h("div", { class: "prop-pick" }, h("span", { class: "prop-ico", "aria-hidden": "true" }), s);
+      })(),
+      h("div", { class: "chips", role: "group", "aria-label": "Which notices to show" },
+        h("button", { type: "button", class: "chip", id: "ds-example", "aria-pressed": isSample ? "true" : "false", text: "Example building",
+          onclick: function () { dataset = "example"; selMonth = null; renderInsights("ds-example"); } }),
+        h("button", { type: "button", class: "chip", id: "ds-real", "aria-pressed": isSample ? "false" : "true", text: "Your notices (" + own.length + ")",
+          onclick: function () { dataset = "real"; selMonth = null; renderInsights("ds-real"); } }))),
+    h("div", { class: "actions", style: "padding-top:0" }, copyBtn, h("button", { type: "button", class: "btn primary", text: "Send a checklist link", onclick: function () { show("send"); } }))));
+
+  if (dbStatus === "loading") insightsEl.appendChild(h("p", { class: "muted", role: "status", text: "Loading notices…" }));
+  else if (dbStatus === "slow") insightsEl.appendChild(h("div", { class: "banner", text: "Saved notices can't be reached yet. Still trying." }));
+  else if (dbStatus === "local") insightsEl.appendChild(h("div", { class: "banner", text: "Storage isn't available in this view, so only notices submitted in this session appear." }));
+  else if (dbStatus === "error") insightsEl.appendChild(h("div", { class: "banner", text: "Saved notices couldn't be loaded. Reopen the page to try again." }));
+  if (isSample) insightsEl.appendChild(h("div", { class: "banner", text: "Example data: a made-up portfolio of " + PORTFOLIO.length + " buildings with three years of notices (" + pool.length + " in all, some with the checklist still not completed), so you can see the dashboard in use. Choose Your notices to see what's been submitted here." }));
+  else if (!own.length && dbStatus !== "loading") insightsEl.appendChild(h("div", { class: "banner", text: "No notices have been submitted yet. Send a checklist link to get the first one, or choose Example building to explore." }));
+
+  /* Month picker doubles as the trend */
+  var maxCount = Math.max.apply(null, months.map(function (k) { return counts[k] || 0; }).concat([1]));
+  var strip = h("div", { class: "months", role: "group", "aria-label": "Period" });
+  /* Click a month for that month; shift-click another to take the whole run between them */
+  function pick(k, e) {
+    if (k === "all") { selMonth = "all"; monthAnchor = null; }
+    else if (e && e.shiftKey && monthAnchor && months.indexOf(monthAnchor) > -1) setRange(monthAnchor, k);
+    else { selMonth = { from: k, to: k }; monthAnchor = k; }
+    renderInsights("m-" + k);
+  }
+  strip.appendChild(h("button", { type: "button", class: "month all", id: "m-all", "aria-pressed": selMonth === "all" ? "true" : "false", onclick: function (e) { pick("all", e); } },
+    h("span", { class: "m-count num", text: String(base.length) }), h("span", { class: "m-name", text: "All time" })));
+  months.forEach(function (k) {
+    var c = counts[k] || 0, col = h("i", { class: "m-bar" }), on = selKeys && selKeys.indexOf(k) > -1; col.style.height = Math.max(2, c / maxCount * 34) + "px";
+    strip.appendChild(h("button", { type: "button", class: "month", id: "m-" + k, "aria-pressed": on ? "true" : "false",
+      "aria-label": monthLabel(k, true) + ", " + c + " notices", onclick: function (e) { pick(k, e); } },
+      h("span", { class: "m-col" }, col), h("span", { class: "m-count num", text: String(c) }),
+      h("span", { class: "m-name", text: monthLabel(k) + (k.slice(5) === "01" || k === months[0] ? " ’" + k.slice(2, 4) : "") })));
+  });
+
+  /* Quick ranges ending this month, and a from/to pair for any run (works without a keyboard) */
+  var quick = h("div", { class: "chips", role: "group", "aria-label": "Quick ranges" });
+  [1, 3, 6, 12].filter(function (n) { return n <= months.length; }).forEach(function (n) {
+    var from = months[months.length - n], on = selMonth !== "all" && selMonth.from === from && selMonth.to === curKey;
+    quick.appendChild(h("button", { type: "button", class: "chip", id: "q-" + n, "aria-pressed": on ? "true" : "false", text: n === 1 ? "This month" : "Last " + n + " months",
+      onclick: function () { setRange(from, curKey); monthAnchor = from; renderInsights("q-" + n); } }));
+  });
+  function monthSelect(id, value, onPick) {
+    var s = h("select", { id: id, onchange: function () { onPick(s.value); } });
+    months.forEach(function (k) { var o = h("option", { value: k, text: monthLabel(k, true) }); if (k === value) o.selected = true; s.appendChild(o); });
+    return s;
+  }
+  var cur = selMonth === "all" ? { from: months[0], to: curKey } : selMonth;
+  var custom = h("div", { class: "range-pick" },
+    h("label", { for: "rangeFrom", text: "From" }), monthSelect("rangeFrom", cur.from, function (v) { setRange(v, cur.to); monthAnchor = v; renderInsights("rangeFrom"); }),
+    h("label", { for: "rangeTo", text: "to" }), monthSelect("rangeTo", cur.to, function (v) { setRange(cur.from, v); renderInsights("rangeTo"); }));
+  insightsEl.appendChild(h("section", { class: "panel" },
+    h("div", {}, h("h2", { text: "Notices received, by month" }),
+      h("p", { class: "small muted", text: "Choose a month to see its summary. To look at several, shift-click a second month, choose a quick range or set the dates below." })),
+    h("div", { class: "months-wrap" }, strip),
+    h("div", { class: "range-tools" }, quick, custom)));
+
+  var S = summarize(list), prevSub = "All time";
+  if (selMonth !== "all") {
+    var nSel = selKeys.length, fromD = firstOfMonth(selMonth.from), prevN = 0;
+    for (var pm = 1; pm <= nSel; pm++) prevN += counts[monthKey(new Date(fromD.getFullYear(), fromD.getMonth() - pm, 1))] || 0;
+    var hasPrev = monthKey(new Date(fromD.getFullYear(), fromD.getMonth() - 1, 1)) >= earliest;
+    prevSub = !hasPrev ? "No notices before this" : nSel === 1 ? prevN + " in " + monthLabel(monthKey(new Date(fromD.getFullYear(), fromD.getMonth() - 1, 1)), true) : prevN + " in the " + nSel + " months before";
+  }
+  function pct(v) { return v == null ? "–" : Math.round(v) + "%"; }
+  function tile(big, label, sub, vis) { return h("div", { class: "tile" }, h("span", { class: "big", text: big }), h("span", { text: label }), vis || null, h("span", { class: "small muted", text: sub })); }
+  function meter(p) { var i = h("i", {}); i.style.width = Math.max(0, Math.min(100, p || 0)) + "%"; return h("div", { class: "meter", "aria-hidden": "true" }, i); }
+  /* The first tile's sparkline: notices in each shown month, selected months solid */
+  var spark = h("div", { class: "spark", "aria-hidden": "true" }), sparkMax = Math.max.apply(null, months.map(function (k) { return counts[k] || 0; }).concat([1]));
+  months.forEach(function (k) { var b = h("i", { class: selMonth === "all" || selKeys.indexOf(k) > -1 ? "on" : "" }); b.style.height = Math.max(7, (counts[k] || 0) / sparkMax * 100) + "%"; spark.appendChild(b); });
+  /* Coverage: every figure says how many notices it rests on */
+  var answered = list.filter(hasReason), completed = list.filter(isComplete), nR = answered.length, nC = completed.length;
+  var fromEmail = answered.filter(function (n) { return n.reasonSource === "email"; }).length;
+  var controllable = answered.filter(function (n) { return cat(n.category).control === "yes"; }).length;
+  var leads = completed.filter(function (n) { return n.openToStay === true; });
+  insightsEl.appendChild(h("h2", { class: "period", text: "Summary for " + periodName }));
+  insightsEl.appendChild(h("div", { class: "tiles" },
+    tile(String(total), "Notices received", prevSub, spark),
+    tile(total ? pctOf(nR, total) + "%" : "–", "Reason known", nC + " checklists completed" + (fromEmail ? ", " + fromEmail + " reasons from emails" : "") + (total - nR ? ", " + (total - nR) + " unknown" : ""), meter(total ? nR / total * 100 : 0)),
+    tile(nR ? pctOf(controllable, nR) + "%" : "–", "Within our control", controllable + " of " + nR + " known reasons: rent, condition, building or service", meter(nR ? controllable / nR * 100 : 0)),
+    tile(String(leads.length), "Open to staying", (nC ? pctOf(leads.length, nC) + "% of completed checklists. " : "") + "Asked to be contacted", meter(nC ? leads.length / nC * 100 : 0))));
+  if (total && nR / total < 0.5) insightsEl.appendChild(h("div", { class: "banner", text: "Fewer than half of these notices have a known reason, so the mix below may not be typical. Residents who don't answer often leave for different reasons from those who do." }));
+
+  if (!total) {
+    insightsEl.appendChild(h("section", { class: "panel" }, h("p", { class: "muted", text: "No notices were received in " + periodName + "." })));
+  } else {
+    var legend = h("div", { class: "legend-row" });
+    [["yes", "--c-yes"], ["partly", "--c-partly"], ["no", "--c-no"]].forEach(function (l) {
+      var sw = h("i", { class: "sw" }); sw.style.background = "var(" + l[1] + ")"; legend.appendChild(h("span", {}, sw, CONTROL_LABEL[l[0]]));
+    });
+    var detRows = tally(completed, function (n) { return n.details.map(function (d) { return n.category + "|" + d; }); }).slice(0, 7).map(function (r) {
+      var p = r[0].split("|"); return [p[0], r[1], detailLabel(cat(p[0]), p[1])];
+    });
+    /* Drop-off: the furthest page reached. The example data keeps it on each notice (lastStep); real data comes
+       from the "progress" records the checklist saves on each visit. */
+    var steps = isSample ? list.map(function (n) { return n.lastStep; }).filter(function (v) { return v != null; })
+      : progressRecs.filter(function (r) { return (prop ? r.property === prop.id : !!propById(r.property)) && (selMonth === "all" || selKeys.indexOf(monthKey(r.at)) > -1); })
+          .map(function (r) { return typeof r.step === "number" ? r.step : 0; });
+    function reached(k) { return steps.filter(function (v) { return v >= k; }).length; }
+    var funnelRows = (isSample ? [["all", steps.length, "Notices recorded"]] : []).concat([["p1", reached(1), "Opened the checklist"],
+      ["p2", reached(2), "Chose a move-out date"], ["p3", reached(3), "Gave a reason"], ["done", reached(4), "Submitted"]]);
+    var funnelBase = funnelRows[0][1];
+    var byControl = function (r) { return cat(r[0]).control; };
+    insightsEl.appendChild(h("div", { class: "grid2" },
+      panel("Main reason for leaving", "Based on " + nR + " of " + total + " notices in " + periodName + (fromEmail ? " (" + fromEmail + " from residents' emails)" : "") + ", grouped by whether you can act on the reason.",
+        nR ? splitBar(summarize(answered).groupCounts, nR) : null, nR ? legend.cloneNode(true) : null,
+        nR ? groupedReasons(answered, nR) : h("p", { class: "muted", text: "No reasons known yet for this period." })),
+      h("div", { class: "stack" },
+        panel("Most cited specifics", "From " + nC + " completed checklists. Residents can pick several. Colored by group.", detRows.length ? barList(detRows, nC, byControl) : h("p", { class: "muted", text: "No specifics chosen." }), legend),
+        panel("Where residents stop", isSample ? "Of " + funnelBase + " notices in " + periodName + ", how far each resident got through the 3-page checklist."
+            : "Visits to the checklist in " + periodName + ", by the furthest page reached.",
+          funnelBase ? barList(funnelRows, funnelBase, function () { return "plain"; }) : h("p", { class: "muted", text: "No visits recorded yet." })))));
+    /* Where they're moving, from the resident's own answer: each group's size, its control-group mix and top reason */
+    var timed = completed.filter(function (n) { return DEST_SHORT[n.destination]; }), leaseRows = h("div", { class: "ranges" });
+    [["apt", "Another apartment", "Lost to another landlord: price, condition and service are what you compete on."],
+     ["house", "A house", "Often buying or needing more space. A larger apartment here may help some."],
+     ["other", "Somewhere else or not sure", "Family, moving away, or not decided yet."]].forEach(function (g) {
+      var L = timed.filter(function (n) { return n.destination === g[0]; }), S = summarize(L), top = null;
+      CATS.forEach(function (c) { if ((S.counts[c.id] || 0) > 0 && (!top || S.counts[c.id] > S.counts[top.id])) top = c; });
+      leaseRows.appendChild(h("div", { class: "lease-row" },
+        h("div", { class: "rr-label" }, h("b", { text: g[1] }), h("span", { class: "small muted", text: L.length + " of " + timed.length + " · " + pctOf(L.length, timed.length) + "%" + (top ? " · top reason: " + top.label + " (" + pctOf(S.counts[top.id], S.nR) + "%)" : "") }),
+          h("span", { class: "small muted", text: g[2] })),
+        L.length ? splitBar(S.groupCounts, S.nR) : h("span", { class: "muted", text: "None" })));
+    });
+    insightsEl.appendChild(panel("Where they're moving", timed.length
+        ? "From " + timed.length + " completed checklists in " + periodName + " that answered \"Where are you moving to?\". The bar shows each group's reasons by whether you can act on them."
+        : null,
+      timed.length ? legend.cloneNode(true) : null,
+      timed.length ? leaseRows : h("p", { class: "muted", text: "No answers yet. Residents answer this on the first page of the checklist." })));
+  }
+
+  /* Area comparison. One property gets a handful of notices a month, so a single month's percentages are
+     mostly noise. The comparison uses a rolling COMPARE_MONTHS window ending at the chosen month, shows
+     this property's figures as ranges, and calls a difference only when the area figure is outside the range. */
+  var endKey = selMonth === "all" ? curKey : selMonth.to, ep = endKey.split("-"), winKeys = [];
+  for (var w = 0; w < COMPARE_MONTHS; w++) winKeys.push(monthKey(new Date(+ep[0], +ep[1] - 1 - w, 1)));
+  function inWindow(n) { return selMonth === "all" || winKeys.indexOf(monthKey(n.submittedAt)) > -1; }
+  var winName = selMonth === "all" ? "all time" : monthLabel(winKeys[COMPARE_MONTHS - 1], true) + " to " + monthLabel(endKey, true);
+  /* Comparison mode: a peer group (buildings in the same area, or the portfolio's buildings against each other),
+     or year on year (the selected months against the same months a year earlier, same building or portfolio). */
+  function modeChip(id, mode, text) {
+    return h("button", { type: "button", class: "chip", id: id, "aria-pressed": cmpMode === mode ? "true" : "false", text: text,
+      onclick: function () { cmpMode = mode; renderInsights(id); } });
+  }
+  insightsEl.appendChild(h("div", { class: "cmp-switch" }, h("h2", { class: "period", text: "Compare" }),
+    h("div", { class: "chips", role: "group", "aria-label": "Compare with" }, modeChip("cmp-peer", "peer", "Peer group"), modeChip("cmp-yoy", "yoy", "Year on year")),
+    h("span", { class: "small muted", text: cmpMode === "yoy" ? "Against the same months a year earlier" : prop ? "Against a peer group of buildings in " + prop.area : "Your buildings against each other" })));
+
+  var yoyPanel = function () {
+    /* The selected months (or the last 12 for "All time") against the same months a year earlier. Both periods
+       are samples, so a change is called only when a two-proportion test says it's unlikely to be chance (95%). */
+    var curKeys = selMonth === "all" ? winKeys.slice().reverse() : selKeys.slice();
+    var prevKeys = curKeys.map(function (k) { var d = firstOfMonth(k); return monthKey(new Date(d.getFullYear() - 1, d.getMonth(), 1)); });
+    function inKeys(keys) { return function (n) { return keys.indexOf(monthKey(n.submittedAt)) > -1; }; }
+    function lbl(keys) {
+      var a = keys[0], b = keys[keys.length - 1];
+      return keys.length === 1 ? monthLabel(a, true) : (a.slice(0, 4) === b.slice(0, 4) ? firstOfMonth(a).toLocaleDateString("en-US", { month: "long" }) : monthLabel(a, true)) + " to " + monthLabel(b, true);
+    }
+    var L1 = base.filter(inKeys(curKeys)), L0 = base.filter(inKeys(prevKeys)), S1 = summarize(L1), S0 = summarize(L0);
+    var who = prop ? prop.short : "your portfolio";
+    function ztest(k1, n1, k0, n0) {
+      if (!n1 || !n0) return null;
+      var p = (k1 + k0) / (n1 + n0), se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n0));
+      if (!se) return "No clear change";
+      var z = (k1 / n1 - k0 / n0) / se;
+      return z > 1.96 ? "Up" : z < -1.96 ? "Down" : "No clear change";
+    }
+    function chg(v) {
+      return v ? h("span", { class: "pill " + (v === "No clear change" ? "same" : "diff"), text: v === "No clear change" ? "No clear change" : v + " on last year" }) : h("span", { class: "muted", text: "–" });
+    }
+    function pts(a, b) { var d = Math.round(a) - Math.round(b); return (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d) + " pts"; }
+    function twin(title, k1, n1, k0, n0) {
+      var r1 = wilson(k1, n1), r0w = wilson(k0, n0), p1 = n1 ? k1 / n1 * 100 : 0, p0 = n0 ? k0 / n0 * 100 : 0;
+      return h("div", { class: "range-row" },
+        h("span", { class: "rr-label" }, h("b", { text: title }),
+          h("span", { class: "small muted", text: (n1 ? Math.round(p1) + "% now (" + k1 + " of " + n1 + ")" : "No answers now") + " · " + (n0 ? Math.round(p0) + "% a year ago (" + k0 + " of " + n0 + ")" : "none a year ago") })),
+        duo([{ who: "Now", v: n1 ? p1 : null, text: n1 ? Math.round(p1) + "%" : "–", r: r1 },
+          { who: "A year ago", v: n0 ? p0 : null, text: n0 ? Math.round(p0) + "%" : "–", peer: true }], 100), chg(ztest(k1, n1, k0, n0)));
+    }
+    var c1 = S1.total, c0 = S0.total, zc = c1 + c0 ? (c1 - c0) / Math.sqrt(c1 + c0) : 0;
+    var volV = !c0 ? null : zc > 1.96 ? "Up" : zc < -1.96 ? "Down" : "No clear change";
+    var head = lbl(curKeys) + " against " + lbl(prevKeys) + ", for " + who + ".";
+    if (!c0) {
+      insightsEl.appendChild(panel("Year on year", head,
+        h("div", { class: "banner", text: "There are no notices from " + lbl(prevKeys) + ", so there's nothing to compare yet. Year-on-year comparisons start once you have a year of notices." })));
+      return;
+    }
+    var rows = h("div", { class: "ranges" });
+    GROUPS.forEach(function (g) { rows.appendChild(twin(CONTROL_LABEL[g], S1.groupCounts[g] || 0, S1.nR, S0.groupCounts[g] || 0, S0.nR)); });
+    rows.appendChild(twin("Open to staying", S1.openN, S1.nC, S0.openN, S0.nC));
+    var legend = duoLegend("Now", "A year ago", true);
+    var bigEnough = S1.nR >= MIN_DETAIL_N && S0.nR >= MIN_DETAIL_N, rtb = h("tbody", {}), lastG = null;
+    CATS.slice().sort(function (a, b) { return GROUPS.indexOf(a.control) - GROUPS.indexOf(b.control) || (S1.counts[b.id] || 0) - (S1.counts[a.id] || 0); }).forEach(function (c) {
+      if (c.control !== lastG) {
+        lastG = c.control;
+        var gsw = h("i", { class: "sw" }); gsw.style.background = "var(--c-" + c.control + ")";
+        rtb.appendChild(h("tr", { class: "group-row" }, h("th", { colspan: "5", scope: "rowgroup" }, h("span", { class: "group-name" }, gsw, CONTROL_LABEL[c.control]))));
+      }
+      var k1 = S1.counts[c.id] || 0, k0 = S0.counts[c.id] || 0, p1 = S1.nR ? k1 / S1.nR * 100 : 0, p0 = S0.nR ? k0 / S0.nR * 100 : 0;
+      rtb.appendChild(h("tr", {}, h("td", { text: c.label }),
+        h("td", { class: "num", text: k1 + (S1.nR ? " · " + Math.round(p1) + "%" : "") }), h("td", { class: "num", text: k0 + (S0.nR ? " · " + Math.round(p0) + "%" : "") }),
+        h("td", { class: "num", text: S1.nR && S0.nR ? pts(p1, p0) : "–" }),
+        h("td", {}, bigEnough ? chg(ztest(k1, S1.nR, k0, S0.nR)) : h("span", { class: "muted", text: "–" }))));
+    });
+    var mtb = h("tbody", {});
+    function mrow(name, now, then, v) { mtb.appendChild(h("tr", {}, h("td", { text: name }), h("td", { class: "num", text: now }), h("td", { class: "num", text: then }), h("td", {}, chg(v)))); }
+    mrow("Notices received", String(c1), String(c0) + (c0 ? " (" + (c1 >= c0 ? "+" : "−") + Math.abs(Math.round((c1 - c0) / c0 * 100)) + "%)" : ""), volV);
+    mrow("Reason known", pctOf(S1.nR, c1) + "%", pctOf(S0.nR, c0) + "%", ztest(S1.nR, c1, S0.nR, c0));
+    mrow("Moving to another apartment", S1.nD ? pctOf(S1.aptN, S1.nD) + "%" : "–", S0.nD ? pctOf(S0.aptN, S0.nD) + "%" : "–", ztest(S1.aptN, S1.nD, S0.aptN, S0.nD));
+    var zAvg = S1.nC > 1 && S0.nC > 1 ? (S1.avg - S0.avg) / Math.sqrt(S1.sd * S1.sd / S1.nC + S0.sd * S0.sd / S0.nC || 1) : 0;
+    mrow("Average notice given", S1.avg == null ? "–" : Math.round(S1.avg) + " days", S0.avg == null ? "–" : Math.round(S0.avg) + " days",
+      S1.nC > 1 && S0.nC > 1 ? (zAvg > 1.96 ? "Up" : zAvg < -1.96 ? "Down" : "No clear change") : null);
+    insightsEl.appendChild(panel("Year on year", head + " " + c1 + " notices now against " + c0 + " a year earlier. A change is called only when it's unlikely to be chance.",
+      h("div", { class: "stack" },
+        h("div", { class: "stack tight" }, h("h3", { text: "Who could you have kept, now and a year ago?" }),
+          h("p", { class: "small muted", text: "Shares of notices with a known reason (open to staying: of completed checklists). The line on each bar shows the likely range." }), legend, rows),
+        h("div", { class: "grid2" },
+          h("div", { class: "stack tight" }, h("h3", { text: "Main reason" }),
+            h("p", { class: "small muted", text: bigEnough ? "Counts and shares of known reasons in each period." : "Fewer than " + MIN_DETAIL_N + " known reasons in one of the periods, so single reasons are shown without a verdict." }),
+            h("div", { class: "table-wrap" }, h("table", { class: "mini" },
+              h("thead", {}, h("tr", {}, h("th", { text: "Reason" }), h("th", { text: "Now" }), h("th", { text: "A year ago" }), h("th", { text: "Change" }), h("th", { text: "Compared" }))), rtb))),
+          h("div", { class: "stack tight" }, h("h3", { text: "Other measures" }),
+            h("div", { class: "table-wrap" }, h("table", { class: "mini" },
+              h("thead", {}, h("tr", {}, h("th", { text: "Measure" }), h("th", { text: "Now" }), h("th", { text: "A year ago" }), h("th", { text: "Compared" }))), mtb)))))));
+  };
+
+  if (cmpMode === "yoy") {
+    yoyPanel();
+  } else if (!prop) {
+    /* Whole portfolio: compare the buildings with each other instead of with an area. Each building's share of
+       reasons within your control is drawn as a range against the portfolio average, so chance gaps aren't called. */
+    var allW = pool.filter(inWindow), PS = summarize(allW), avgCtl = PS.nR ? (PS.groupCounts.yes || 0) / PS.nR * 100 : null;
+    var prows = h("div", { class: "ranges" }), ptb = h("tbody", {});
+    PORTFOLIO.forEach(function (p) {
+      var l = allW.filter(function (n) { return n.property === p.id; }), s = summarize(l);
+      var k = s.groupCounts.yes || 0, r = wilson(k, s.nR), pc = s.nR ? k / s.nR * 100 : 0, v = verdict(r, avgCtl);
+      prows.appendChild(h("div", { class: "range-row" },
+        h("span", { class: "rr-label" }, h("b", { text: p.name }), h("span", { class: "small muted", text: r ? k + " of " + s.nR + " · " + Math.round(pc) + "% (likely " + Math.round(r[0]) + "–" + Math.round(r[1]) + "%)" : "No known reasons yet" })),
+        duo([{ who: p.short, v: r ? pc : null, text: r ? Math.round(pc) + "%" : "–", r: r },
+          { who: "Portfolio", v: avgCtl, text: avgCtl == null ? "–" : Math.round(avgCtl) + "%", peer: true }], 100),
+        v ? h("span", { class: "pill " + (v === "In line" ? "same" : "diff"), text: v === "In line" ? "In line" : v + " than portfolio" }) : h("span", { class: "muted", text: "–" })));
+      var top = null; CATS.forEach(function (c) { if ((s.counts[c.id] || 0) > 0 && (!top || s.counts[c.id] > s.counts[top.id])) top = c; });
+      ptb.appendChild(h("tr", {}, h("td", {}, h("div", { text: p.name }), h("div", { class: "small muted", text: p.area })),
+        h("td", { class: "num", text: String(s.total) }), h("td", { class: "num", text: s.total ? pctOf(s.nR, s.total) + "%" : "–" }),
+        h("td", { class: "num", text: s.nR ? Math.round(pc) + "%" : "–" }),
+        h("td", {}, top ? h("span", { class: "group-name" }, (function () { var sw = h("i", { class: "sw" }); sw.style.background = "var(--c-" + top.control + ")"; return sw; })(), top.label + " · " + pctOf(s.counts[top.id], s.nR) + "%") : h("span", { class: "muted", text: "–" })),
+        h("td", { class: "num", text: s.nC ? pctOf(s.openN, s.nC) + "%" : "–" })));
+    });
+    var pl = duoLegend("This building", "Portfolio average", true);
+    insightsEl.appendChild(panel("Compare your properties",
+      (selMonth === "all" ? "All time" : "Rolling " + COMPARE_MONTHS + " months, " + winName) + ": " + PS.total + " notices across " + PORTFOLIO.length + " buildings, with a known reason for " + PS.nR + " (" + pctOf(PS.nR, PS.total) + "%). Choose a single property above to compare it with its peer group.",
+      h("div", { class: "stack" },
+        h("div", { class: "stack tight" }, h("h3", { text: "Reasons within your control, by building" }),
+          h("p", { class: "small muted", text: "A building is called higher or lower only when the portfolio average falls outside its likely range." }), pl, prows),
+        h("div", { class: "table-wrap" }, h("table", { class: "mini" },
+          h("thead", {}, h("tr", {}, h("th", { text: "Property" }), h("th", { text: "Notices" }), h("th", { text: "Reason known" }), h("th", { text: "Within our control" }), h("th", { text: "Top reason" }), h("th", { text: "Open to staying" }))), ptb)))));
+  } else {
+  /* nM: notices with a known reason (the base for reason shares); nCm: completed checklists (the base for the rest) */
+  var mine = base.filter(inWindow), M = summarize(mine), nM = M.nR, nCm = M.nC, showPct = nM >= MIN_DETAIL_N;
+  var otherList = others.filter(inWindow), otherProps = {};
+  otherList.forEach(function (n) { otherProps[n.property] = 1; });
+  var nProps = Object.keys(otherProps).length, live = nProps >= MIN_AREA_PROPERTIES;
+  var A = live ? areaSummary(otherList) : null;
+  if (!A) { A = AREA_SAMPLE; live = false; }
+  function r0(x) { return Math.round(x); }
+  function vTag(v) {
+    return v ? h("span", { class: "pill " + (v === "In line" ? "same" : "diff"), text: v === "In line" ? "In line" : v + " than peers" }) : h("span", { class: "muted", text: "–" });
+  }
+
+  /* One row: this property's figure p with its likely range r, against the area figure a, on a 0..max scale */
+  /* This building's bar (with its likely range) above the peer group's bar */
+  function rangeRow(title, sub, r, p, a, max) {
+    return h("div", { class: "range-row" }, h("span", { class: "rr-label" }, h("b", { text: title }), h("span", { class: "small muted", text: sub })),
+      duo([{ who: prop.short, v: r ? p : null, text: r ? r0(p) + "%" : "–", r: r },
+        { who: "Peer group", v: a, text: a == null ? "–" : r0(a) + "%", peer: true }], max), vTag(verdict(r, a)));
+  }
+
+  /* Who could you have kept: the three control groups, which settle down long before single reasons do */
+  var ranges = h("div", { class: "ranges" });
+  GROUPS.forEach(function (g) {
+    var k = M.groupCounts[g] || 0, r = wilson(k, nM), p = nM ? k / nM * 100 : 0, a = A.groups[g];
+    ranges.appendChild(rangeRow(CONTROL_LABEL[g],
+      r ? k + " of " + nM + " · " + r0(p) + "% (likely " + r0(r[0]) + "–" + r0(r[1]) + "%)" : "No known reasons in this period", r, p, a, 100));
+  });
+  var rl = duoLegend(prop.short, "Peer group: " + prop.area + " average", true);
+
+  /* Single reasons, each as this building's bar beside the peer group's. With enough notices they're shares with a
+     verdict; with fewer they're counts against what the peer group's mix predicts ("Expected"), with no verdict. */
+  var reasonRows = h("div", { class: "ranges" }), lastGroup = null, cmax = 1;
+  CATS.forEach(function (c) { cmax = Math.max(cmax, M.counts[c.id] || 0, nM * (A.shares[c.id] || 0) / 100); });
+  var smax = 10; CATS.forEach(function (c) { var w = wilson(M.counts[c.id] || 0, nM); smax = Math.max(smax, A.shares[c.id] || 0, w ? w[1] : 0); });
+  smax = Math.min(100, Math.ceil(smax / 10) * 10);
+  CATS.slice().sort(function (a, b) {
+    return GROUPS.indexOf(a.control) - GROUPS.indexOf(b.control) || (A.shares[b.id] || 0) - (A.shares[a.id] || 0);
+  }).forEach(function (c) {
+    var k = M.counts[c.id] || 0, a = A.shares[c.id] || 0, exp = nM * a / 100, w = wilson(k, nM);
+    if (c.control !== lastGroup) {
+      lastGroup = c.control;
+      var gsw = h("i", { class: "sw" }); gsw.style.background = "var(--c-" + c.control + ")";
+      reasonRows.appendChild(h("div", { class: "subhead" }, gsw, CONTROL_LABEL[c.control]));
+    }
+    var expTxt = nM ? (exp < 10 ? exp.toFixed(1) : String(r0(exp))) : "–";
+    reasonRows.appendChild(h("div", { class: "range-row reason-row" },
+      h("span", { class: "rr-label" }, h("b", { text: c.label }), h("span", { class: "small muted", text: k + " here · " + expTxt + " expected" })),
+      showPct
+        ? duo([{ who: prop.short, v: k / nM * 100, text: r0(k / nM * 100) + "%", r: w }, { who: "Peer group", v: a, text: r0(a) + "%", peer: true }], smax)
+        : duo([{ who: prop.short, v: k, text: String(k) }, { who: "Expected", v: exp, text: expTxt, peer: true }], cmax),
+      showPct ? vTag(verdict(w, a)) : h("span", { class: "muted", text: "–" })));
+  });
+
+  /* Other measures, with ranges */
+  var mt = h("tbody", {}), se = M.sd != null && nCm > 1 ? 1.96 * M.sd / Math.sqrt(nCm) : null;
+  [["Open to staying", M.openN, A.open, nCm], ["Moving to another apartment", M.aptN, A.apt, M.nD]].forEach(function (m) {
+    var r = wilson(m[1], m[3]);
+    mt.appendChild(h("tr", {}, h("td", { text: m[0] }), h("td", { class: "num", text: m[3] ? r0(m[1] / m[3] * 100) + "%" : "–" }),
+      h("td", { class: "num", text: r ? r0(r[0]) + "–" + r0(r[1]) + "%" : "–" }), h("td", { class: "num", text: r0(m[2]) + "%" }), h("td", {}, vTag(verdict(r, m[2])))));
+  });
+  var ar = se == null ? null : [M.avg - se, M.avg + se];
+  mt.appendChild(h("tr", {}, h("td", { text: "Average notice given" }), h("td", { class: "num", text: M.avg == null ? "–" : r0(M.avg) + " days" }),
+    h("td", { class: "num", text: ar ? r0(ar[0]) + "–" + r0(ar[1]) : "–" }), h("td", { class: "num", text: r0(A.avg) + " days" }), h("td", {}, vTag(verdict(ar, A.avg)))));
+
+  insightsEl.appendChild(panel("How " + prop.short + " compares in " + prop.area,
+    (selMonth === "all" ? "All time" : "Rolling " + COMPARE_MONTHS + " months, " + winName) + ": " + M.total + " notices here, with a known reason for " + nM + " (" + pctOf(nM, M.total) + "%), vs " +
+      (live ? A.total + " across " + nProps + " other properties in the peer group (each property weighted equally)." : "the peer group figures below.") +
+      " A longer period than one month keeps chance swings from looking like real differences. Only combined area figures are ever shown.",
+    live ? null : h("div", { class: "banner", text: "Illustrative averages, not real market data. Real figures replace them once at least " + MIN_AREA_PROPERTIES + " other properties in " + prop.area + " are collecting notices." }),
+    h("div", { class: "stack" },
+      h("p", { class: "small muted", text: "Each pair of bars shows " + prop.short + " above its peer group. The line on " + prop.short + "'s bar is where its true figure likely sits (95% range) given how many notices it's based on. Fewer answers make the line longer, so a difference is called only when the peer group's figure falls outside it." }),
+      M.total && nM / M.total < 0.5 ? h("div", { class: "banner", text: "Fewer than half of the notices in this period have a known reason, so treat these comparisons with care." }) : null,
+      rl,
+      h("div", { class: "stack tight" }, h("h3", { text: "Who could you have kept?" }),
+        h("p", { class: "small muted", text: "Share of notices with a known reason, in each group." }),
+        ranges),
+      h("div", { class: "stack tight" }, h("h3", { text: "Main reason" }),
+        h("p", { class: "small muted", text: showPct ? "Share of known reasons, here and in the peer group. Expected is how many notices you'd have for each reason at the peer group's mix."
+          : "Fewer than " + MIN_DETAIL_N + " notices in this period, so each reason is shown as a count beside the number expected at the peer group's mix, without a verdict." }),
+        reasonRows),
+      h("div", { class: "stack tight" }, h("h3", { text: "Other measures" }), h("p", { class: "small muted", text: "From " + nCm + " completed checklists." }),
+        h("div", { class: "table-wrap" }, h("table", { class: "mini" },
+          h("thead", {}, h("tr", {}, h("th", { text: "Measure" }), h("th", { text: "Here" }), h("th", { text: "Likely range" }), h("th", { text: "Peer group" }), h("th", { text: "Compared" }))), mt))))));
+  }
+
+  if (total) {
+    var tbody = h("tbody", {});
+    list.slice().sort(function (a, b) { return a.moveOut < b.moveOut ? -1 : a.moveOut > b.moveOut ? 1 : 0; }).forEach(function (n) {
+      var r = reasonText(n), flags = h("td", {}), cc = cat(n.category), g = cc ? cc.control : null, done = isComplete(n), csw = h("i", { class: "sw" });
+      if (g) csw.style.background = "var(--c-" + g + ")";
+      if (n.openToStay === true) flags.appendChild(h("span", { class: "pill lead", text: "Open to staying" }));
+      if (!done) { if (flags.firstChild) flags.append(" "); flags.appendChild(h("span", { class: "pill same", text: "Checklist not done" })); }
+      tbody.appendChild(h("tr", {}, h("td", { class: "num" }, h("div", { text: fmt(parseYMD(n.moveOut)) }), done ? null : h("div", { class: "small muted", text: "Date from their email" })),
+        h("td", {}, h("div", { text: n.unit }), prop ? null : h("div", { class: "small muted", text: (propById(n.property) || PROPERTY).short })), h("td", { text: n.name }),
+        h("td", {}, cc ? h("div", { text: r.main }) : h("div", { class: "muted", text: "Reason not known" }),
+          n.reasonSource === "email" ? h("div", { class: "small muted", text: "From their email" }) : null,
+          r.sub ? h("div", { class: "small muted", text: r.sub }) : null, n.comment ? h("div", { class: "small muted", text: "“" + n.comment + "”" }) : null),
+        h("td", {}, g ? h("span", { class: "group-name", title: CONTROL_LABEL[g] }, csw, CONTROL_SHORT[g]) : h("span", { class: "muted", text: "–" })),
+        h("td", { class: "num" }, h("div", { text: n.noticeDays + " days" }), DEST_SHORT[n.destination] ? h("div", { class: "small muted", text: "To: " + DEST_SHORT[n.destination].toLowerCase() }) : null),
+        h("td", {}, done ? h("div", { text: n.visit === true ? "Visit requested" : n.visit === false ? "No visit" : "Visit not answered" }) : h("div", { class: "muted", text: "Not answered yet" }),
+          done ? h("div", { class: "small muted", text: "Keys: " + (keyHandoverText(n.keyDate, n.keyTime, true) || "not answered") + " · " + (n.forwardAddress ? "address given" : "no forwarding address") }) : null),
+        flags));
+    });
+    insightsEl.appendChild(panel("Notices received in " + periodName + ", by move-out date",
+      leads.length ? (leads.length === 1 ? "1 resident" : leads.length + " residents") + " asked to be contacted. Reach them first." : null,
+      h("div", { class: "table-wrap" }, h("table", {},
+        h("thead", {}, h("tr", {}, h("th", { text: "Move-out" }), h("th", { text: "Apartment" }), h("th", { text: "Resident" }), h("th", { text: "Reason" }), h("th", { text: "Within our control?" }), h("th", { text: "Notice" }), h("th", { text: "Check-out" }), h("th", { text: "Flags" }))), tbody))));
+  }
+  var f = focusId && document.getElementById(focusId); if (f) f.focus();
+}
+
+/* ---------- Staff: send a checklist link ---------- */
+/* Sample register of current residents. In production this is fed by a scheduled daily report from the
+   property management system, so staff never upload or maintain it. */
+var REGISTER = [
+  { name: "Jordan Ellis", unit: "4B", email: "jordan.ellis@example.com" }, { name: "Amara Okafor", unit: "2A", email: "amara.okafor@example.com" },
+  { name: "Marco Rossi", unit: "5C", email: "marco.rossi@example.com" }, { name: "Sana Patel", unit: "3D", email: "sana.patel@example.com" },
+  { name: "Linh Nguyen", unit: "1B", email: "linh.nguyen@example.com" }, { name: "Daniel Brown", unit: "6A", email: "daniel.brown@example.com" },
+  { name: "Karim Haddad", unit: "2F", email: "karim.haddad@example.com" }, { name: "Rosa Silva", unit: "4E", email: "rosa.silva@example.com" },
+  { name: "Priya Singh", unit: "14B", email: "priya.singh@example.com" }, { name: "Owen Kelly", unit: "5A", email: "owen.kelly@example.com" },
+  { name: "Grace Hughes", unit: "7D", email: "grace.hughes@example.com" }, { name: "Tomasz Kowalski", unit: "4A", email: "tomasz.kowalski@example.com" }
+];
+var HOWS = [["email", "By email"], ["text", "By text message"], ["letter", "By letter or notice form"], ["verbal", "In person or by phone"]];
+var sendState = { q: "", pick: null, how: "email", date: "", sent: null }, sentLinks = [];
+function firstOf(name) { return String(name).split(" ")[0]; }
+
+/* The email the resident receives. The checklist sentence is fixed wording agreed with the operator. */
+function emailButton() {
+  var b = h("span", { class: "email-btn", role: "link", "aria-label": "checkOut: open your move-out checklist" });
+  b.innerHTML = '<svg viewBox="0 0 27 44" aria-hidden="true"><rect x="1.2" y="1.2" width="23.8" height="31.6" fill="none" stroke="#3D5A78" stroke-width="2.6"/><polygon points="7.8,10.5 25,1.8 25,33.5 7.8,42.2" fill="#3D5A78"/></svg><span><span style="color:#3D5A78">check</span>Out</span>';
+  return b;
+}
+function emailPreview(r) {
+  var first = firstOf(r.name), given = parseYMD(sendState.date) || today();
+  /* A conversation isn't written notice, so only written notice gets a "received on" date */
+  var recorded = sendState.how === "verbal" ? "" : " We've recorded your notice as received on " + given.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" }) + ".";
+  return h("div", { class: "email" },
+    h("dl", { class: "email-head" }, h("dt", { text: "From" }), h("dd", { text: PROPERTY.name }), h("dt", { text: "To" }), h("dd", { text: r.email }),
+      h("dt", { text: "Subject" }), h("dd", {}, h("b", { text: "Your move-out checklist for Apartment " + r.unit }))),
+    h("div", { class: "email-body" },
+      h("p", { text: "Hello " + first + "," }),
+      h("p", { text: "Thanks for letting us know you're moving out of Apartment " + r.unit + "." + recorded }),
+      h("p", { text: "Please follow the link to coordinate your check-out and help us arrange your deposit return. The process should only take one minute." }),
+      h("p", {}, emailButton()),
+      h("p", { text: "Thank you," }),
+      h("p", { text: "The " + PROPERTY.name.replace(/ Residences$/, "") + " team" })));
+}
+function resetForm() {
+  state.step = 0; state.moveOut = ""; state.category = ""; state.details = []; state.otherText = ""; state.destination = ""; state.openToStay = null;
+  state.comment = ""; state.visit = null; state.keyDate = ""; state.keyTime = ""; state.forwardAddress = ""; state.confirm = false; state.submitted = null;
+  state.error = ""; state.notYou = false; state.signedOut = false; progressId = null; progressMax = 0;
+}
+
+function renderSend(focusId) {
+  sendEl.textContent = "";
+  var t = today();
+  if (!sendState.date) sendState.date = toYMD(t);
+
+  if (sendState.sent) {
+    var s = sendState.sent, first = firstOf(s.r.name);
+    sendEl.appendChild(h("div", { class: "confirm-panel" }, h("h1", { id: "sendTitle", tabindex: "-1", text: "Link sent" }),
+      h("div", { class: "label", text: "to " + s.r.name + ", Apartment " + s.r.unit }), h("div", { text: s.r.email }),
+      h("p", { class: "note warn", text: "Prototype: no email is actually sent. Open the checklist below to see what " + first + " would see after clicking the link." })));
+    sendEl.appendChild(h("div", { class: "actions" },
+      h("button", { type: "button", class: "btn", text: "Send another link", onclick: function () { sendState = { q: "", pick: null, how: "email", date: "", sent: null }; renderSend("sendQ"); } }),
+      h("button", { type: "button", class: "btn primary", text: "Open the checklist as " + first, onclick: function () {
+        RESIDENT = { name: s.r.name, firstName: first, unit: s.r.unit, via: s.how === "letter" ? "letter" : "message", emailedDaysAgo: s.how === "verbal" ? null : Math.max(0, diffDays(parseYMD(s.date), today())) };
+        resetForm(); renderResident(); show("resident"); window.scrollTo(0, 0);
+      } })));
+  } else {
+    sendEl.appendChild(h("h1", { id: "sendTitle", tabindex: "-1", text: "Send a move-out checklist link" }));
+    sendEl.appendChild(h("p", { class: "lede", text: "When a resident tells you they're moving out, send them their personal link. The checklist it opens is already set up for them and their apartment." }));
+
+    var results = h("div", {}), rest = h("div", { class: "stack" });
+    var q = h("input", { id: "sendQ", type: "text", autocomplete: "off", placeholder: "4B or Ellis", value: sendState.q,
+      oninput: function () { sendState.q = q.value; sendState.pick = null; drawResults(); drawRest(); } });
+    function drawResults() {
+      results.textContent = "";
+      var term = sendState.q.trim().toLowerCase();
+      if (!term) { results.appendChild(h("p", { class: "small muted", text: REGISTER.length + " residents on the register. It updates overnight from your property management system." })); return; }
+      var hits = REGISTER.map(function (r, i) { return [r, i]; }).filter(function (x) { return (x[0].name + " " + x[0].unit).toLowerCase().indexOf(term) > -1; }).slice(0, 6);
+      if (!hits.length) { results.appendChild(h("p", { class: "note warn", text: "No one on the register matches. Check the apartment number. New residents appear the day after they're added to your property management system." })); return; }
+      var list = h("div", { class: "chips boxes radios" });
+      hits.forEach(function (x) {
+        list.appendChild(h("button", { type: "button", class: "chip", id: "res-" + x[1], "aria-pressed": sendState.pick === x[1] ? "true" : "false",
+          text: "Apartment " + x[0].unit + " · " + x[0].name + " · " + x[0].email, onclick: function () { sendState.pick = x[1]; drawResults(); drawRest(); } }));
+      });
+      results.appendChild(list);
+    }
+    function drawRest() {
+      rest.textContent = "";
+      if (sendState.pick == null) return;
+      var r = REGISTER[sendState.pick], hows = h("div", { class: "chips boxes radios" });
+      HOWS.forEach(function (o) {
+        hows.appendChild(h("button", { type: "button", class: "chip", id: "how-" + o[0], "aria-pressed": sendState.how === o[0] ? "true" : "false", text: o[1],
+          onclick: function () { sendState.how = o[0]; drawRest(); document.getElementById("how-" + o[0]).focus(); } }));
+      });
+      var d = parseYMD(sendState.date) || t, written = sendState.how !== "verbal";
+      var date = h("input", { id: "toldOn", type: "date", max: toYMD(t), value: sendState.date, oninput: function () { if (parseYMD(date.value)) { sendState.date = date.value; drawRest(); } } });
+      rest.appendChild(h("div", { class: "panel" }, h("div", {}, h("div", { class: "legend", text: "How did " + firstOf(r.name) + " tell you?" })), hows,
+        written ? h("div", { class: "field" }, h("label", { for: "toldOn", text: "When did you receive it?" }), date) : null,
+        h("div", { class: "note", text: written
+          ? "Their message is written notice, so their notice period counts from " + fmt(d) + "."
+          : "A conversation isn't written notice. Their notice period will count from the day they submit the checklist." })));
+      rest.appendChild(h("div", { class: "panel" }, h("div", { class: "legend", text: "They'll receive this email" }), emailPreview(r)));
+      rest.appendChild(h("div", { class: "actions" }, h("button", { type: "button", class: "btn primary", id: "sendBtn", text: "Send link to " + firstOf(r.name), onclick: function () {
+        sendState.sent = { r: r, how: sendState.how, date: sendState.date };
+        sentLinks.unshift({ r: r, at: new Date() });
+        renderSend("sendTitle"); window.scrollTo(0, 0);
+      } })));
+    }
+    sendEl.appendChild(h("div", { class: "panel" }, h("div", { class: "field" }, h("label", { for: "sendQ", text: "Find the resident" }),
+      h("p", { class: "small muted", text: "Search by apartment number or name." }), q), results));
+    sendEl.appendChild(rest);
+    drawResults(); drawRest();
+  }
+
+  if (sentLinks.length) {
+    var tb = h("tbody", {}), all = notices.concat(localNotices);
+    sentLinks.forEach(function (l) {
+      var done = all.some(function (n) { return n && n.unit === l.r.unit && n.name === l.r.name; });
+      tb.appendChild(h("tr", {}, h("td", { text: "Apartment " + l.r.unit }), h("td", { text: l.r.name }),
+        h("td", { class: "num", text: l.at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) }),
+        h("td", {}, h("span", { class: "pill " + (done ? "lead" : "same"), text: done ? "Checklist complete" : "Not completed yet" }))));
+    });
+    sendEl.appendChild(h("div", { class: "panel" }, h("h2", { text: "Links sent this session" }),
+      h("div", { class: "table-wrap" }, h("table", { class: "plain" },
+        h("thead", {}, h("tr", {}, h("th", { text: "Apartment" }), h("th", { text: "Resident" }), h("th", { text: "Sent" }), h("th", { text: "Status" }))), tb))));
+  }
+  focusTo(focusId);
+}
+
+/* ---------- Routing and storage ---------- */
+var HASH = { resident: "#checklist", ops: "#insights", send: "#send" }, viewOverride = null;
+/* #link: opened from the resident's email link (as in the resident journey demo). Resident view only, no staff links. */
+var LINK_MODE = location.hash === "#link";
+function currentView() { if (LINK_MODE) return "resident"; return viewOverride ||(location.hash === "#insights" ? "ops" : location.hash === "#send" ? "send" : "resident"); }
+/* Switch view. The hash is updated where the page allows it; the override covers previews that can't change it. */
+function show(view) {
+  viewOverride = view;
+  if (location.protocol !== "data:" && location.hash !== HASH[view]) { try { location.hash = HASH[view]; } catch (e) {} }
+  route();
+}
+function route() {
+  var v = currentView(), nav = document.getElementById("nav");
+  residentEl.hidden = v !== "resident"; insightsEl.hidden = v !== "ops"; sendEl.hidden = v !== "send";
+  nav.textContent = "";
+  if (LINK_MODE) return;
+  ({ resident: [["ops", "Operator view"]], ops: [["send", "Send a link"], ["resident", "Resident checklist"]], send: [["ops", "Operator view"], ["resident", "Resident checklist"]] })[v]
+    .forEach(function (l) { nav.appendChild(h("a", { href: HASH[l[0]], text: l[1], onclick: function (e) { e.preventDefault(); show(l[0]); } })); });
+  if (v === "ops") renderInsights();
+  if (v === "send") renderSend();
+}
+window.addEventListener("hashchange", function () { if (LINK_MODE) return; viewOverride = null; route(); });
+
+function connect() {
+  var c = window.claude;
+  if (!c || typeof c.use !== "function") { dbStatus = "local"; return; }
+  var timer = setTimeout(function () { if (dbStatus === "loading") { dbStatus = "slow"; if (!insightsEl.hidden) renderInsights(); } }, 10000);
+  c.use("db").then(function (d) {
+    if (!d) { clearTimeout(timer); dbStatus = "local"; if (!insightsEl.hidden) renderInsights(); return; }
+    db = d;
+    d.collection("notices").onSnapshot(function (snap) {
+      notices = snap.docs.map(function (x) { return x.data() || {}; });
+      if (!snap.metadata || !snap.metadata.fromCache) { clearTimeout(timer); dbStatus = "live"; }
+      else if (dbStatus === "loading" && snap.size) dbStatus = "live";
+      if (!insightsEl.hidden) renderInsights();
+    }, function () { clearTimeout(timer); dbStatus = "error"; if (!insightsEl.hidden) renderInsights(); });
+    d.collection("progress").onSnapshot(function (snap) {
+      progressRecs = snap.docs.map(function (x) { return x.data() || {}; });
+      if (!insightsEl.hidden) renderInsights();
+    }, function () {});
+  }, function () { clearTimeout(timer); dbStatus = "local"; if (!insightsEl.hidden) renderInsights(); });
+}
+
+function start(saved) {
+  if (saved && typeof saved === "object") for (var k in saved) if (k in state) state[k] = saved[k];
+  state.saving = false; state.error = "";
+  renderResident(); route(); connect();
+}
+var hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(function () { return state; });
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>

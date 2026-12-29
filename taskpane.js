@@ -62,6 +62,34 @@ function findKind(text) {
   if (/moving out|move out|move-out|moving away|giving (you )?(my )?notice|notice (to|that) (vacate|leave|move|i)|my notice|vacat(e|ing)|leaving (the|my) (apartment|unit|place)|terminat(e|ing) my|end(ing)? my (lease|tenancy)|not (be )?renew|won.t be renewing|last day/.test(t)) return "notice";
   return "other";
 }
+/* The move-out date the resident gives: "the end of January", "January 31", "Jan 31st, 2027", "31 January", "1/31",
+   "end of the month", "end of next month". Returns { ymd, text } for the next such date after the email arrived, or null.
+   Staff can change it; it's passed in the link so the checklist starts with it filled in. */
+var MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+var MONTH_RE = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
+function findMoveOut(text, sent) {
+  var t = " " + String(text || "").toLowerCase().replace(/\s+/g, " ") + " ", base = new Date(sent.getFullYear(), sent.getMonth(), sent.getDate()), m, d = null;
+  function mon(s) { return MONTHS.indexOf(s.slice(0, 3)); }
+  function next(month, day, year) {   // the first such date on or after the email, unless a year is given
+    var y = year ? (+year < 100 ? 2000 + +year : +year) : base.getFullYear();
+    var x = day === "end" ? new Date(y, month + 1, 0) : new Date(y, month, day);
+    if (!year && x < base) x = day === "end" ? new Date(y + 1, month + 1, 0) : new Date(y + 1, month, day);
+    return x.getMonth() === ((month % 12) + 12) % 12 ? x : null;
+  }
+  if ((m = new RegExp("end of (?:the )?(this|next) month|end of the month").exec(t))) {
+    d = new Date(base.getFullYear(), base.getMonth() + (m[1] === "next" ? 2 : 1), 0);
+  } else if ((m = new RegExp("(?:end|last day) of " + MONTH_RE).exec(t))) {
+    d = next(mon(m[1]), "end");
+  } else if ((m = new RegExp("\\b" + MONTH_RE + " (\\d{1,2})(?:st|nd|rd|th)?\\b(?:,? (\\d{4}))?").exec(t)) && +m[2] >= 1 && +m[2] <= 31) {
+    d = next(mon(m[1]), +m[2], m[3]);
+  } else if ((m = new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)? (?:of )?" + MONTH_RE + "(?:,? (\\d{4}))?").exec(t)) && +m[1] >= 1 && +m[1] <= 31) {
+    d = next(mon(m[2]), +m[1], m[3]);
+  } else if ((m = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?\b/.exec(t)) && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) {
+    d = next(+m[1] - 1, +m[2], m[3]);
+  }
+  if (!d || d < base) return null;
+  return { ymd: toYMD(d), text: m[0].trim() };
+}
 
 /* ---------- Settings and remembered residents (saved in the mailbox's add-in settings) ---------- */
 function loadStore() {
@@ -99,7 +127,7 @@ function hostBase() { return location.href.replace(/[?#].*$/, "").replace(/[^/]*
 function checklistLink(ref) {
   var demoForm = !settings.checklistUrl;
   var base = settings.checklistUrl || hostBase() + "checklist.html";
-  var q = "ref=" + encodeURIComponent(ref) + "&b=" + encodeURIComponent(slug(settings.building)) + "&apt=" + encodeURIComponent(R.unit) + "&notice=" + encodeURIComponent(R.date);
+  var q = "ref=" + encodeURIComponent(ref) + "&b=" + encodeURIComponent(slug(settings.building)) + "&apt=" + encodeURIComponent(R.unit) + "&notice=" + encodeURIComponent(R.date) + (R.move ? "&move=" + encodeURIComponent(R.move) : "");
   return base + (base.indexOf("?") > -1 ? "&" : "?") + q + (demoForm ? "#link" : "");
 }
 function subjectLine() { return "Your move-out checklist for Apartment " + R.unit; }
@@ -213,6 +241,7 @@ function renderRead() {
     var date = h("input", { type: "date", id: "date", value: R.date, max: toYMD(new Date()), oninput: function () { R.date = date.value; sync(); } });
     card.appendChild(field("Apartment", unit, R.unitFrom === "remembered" ? "From the last time you used checkOut for this resident." : R.unitFrom === "email" ? "Found in the email. Check it's right." : "Not found in the email. Type it in."));
     card.appendChild(field("Date notice was provided", date, "The day this email arrived. Notice counts from this date."));
+    card.appendChild(moveField());
   }
   var go = h("button", { type: "button", class: "btn primary", id: "draftBtn", text: R.kind === "notice" ? "Draft reply with checkOut link" : "Draft reply offering a chat", onclick: function () { draftReply(R.kind); } });
   var copy = R.kind === "notice" ? h("button", { type: "button", class: "btn", text: "Copy link only", onclick: copyLink }) : null;
@@ -226,6 +255,14 @@ function renderRead() {
   sync();
 }
 
+/* Optional: the move-out date they gave. Sent in the link so their checklist starts with it filled in. */
+function moveField() {
+  var today = new Date(), max = new Date(today.getFullYear() + 1, today.getMonth(), today.getDate());
+  var move = h("input", { type: "date", id: "move", value: R.move || "", min: toYMD(today), max: toYMD(max), oninput: function () { R.move = parseYMD(move.value) ? move.value : ""; R.moveText = ""; } });
+  return field("Proposed move-out date", move, R.moveText ? "From the email: \u201c" + R.moveText + "\u201d. Their checklist starts with this date; they can change it."
+    : mode === "read" ? "Not found in the email. Leave it empty and they'll choose it in the checklist." : "If they told you a date. Their checklist starts with it; they can change it.");
+}
+
 function renderNew() {
   var card = h("div", { class: "card" },
     h("h1", { text: mode === "compose" ? "Add a checkOut link to this email" : "New checkOut link" }),
@@ -236,7 +273,7 @@ function renderNew() {
   var date = h("input", { type: "date", id: "date", value: R.date, max: toYMD(new Date()) });
   var sugg = h("div", { class: "sugg" }), emailHint = h("span", { class: "hint" });
   card.append(h("label", {}, "Resident's email", email, emailHint), sugg, field("Name", name), field("Apartment", unit),
-    field("Date notice was provided", date, "Notice counts from this date."));
+    field("Date notice was provided", date, "Notice counts from this date."), moveField());
   var go = h("button", { type: "button", class: "btn primary", id: "draftBtn", text: mode === "compose" ? "Add checkOut link to this email" : "Draft email with checkOut link", onclick: draftNew });
   var copy = h("button", { type: "button", class: "btn", text: "Copy link to send by text", onclick: copyLink });
   card.append(h("div", { class: "stack" }, go, copy), h("p", { class: "small muted", text: "No email address? Copy the link and paste it into your text message." }));
@@ -275,6 +312,7 @@ function renderDone() {
     card.appendChild(h("dl", { class: "kv" },
       h("dt", { text: "Resident" }), h("dd", { text: R.name + ", Apartment " + R.unit }),
       h("dt", { text: "Notice from" }), h("dd", { text: fmtDate(parseYMD(R.date)) }),
+      R.move ? h("dt", { text: "Move-out" }) : null, R.move ? h("dd", { text: fmtDate(parseYMD(R.move)) + " (they can change it)" }) : null,
       h("dt", { text: "Reference" }), h("dd", { text: done.ref })));
     if (done.how === "copy") {
       var box = h("input", { type: "text", readonly: true, value: done.link, onfocus: function () { box.select(); } });
@@ -314,7 +352,7 @@ function renderSettings() {
 }
 
 /* ---------- Loading the current email ---------- */
-function resetNew() { R = { email: "", name: "", unit: "", date: toYMD(new Date()), filled: null, edited: false }; }
+function resetNew() { R = { email: "", name: "", unit: "", date: toYMD(new Date()), move: "", moveText: "", filled: null, edited: false }; }
 function loadItem() {
   done = null; errorText = "";
   item = DEMO ? demoItem() : Office.context.mailbox.item;
@@ -332,6 +370,7 @@ function loadItem() {
     text = text.split(/\n\s*(?:On .{5,80} wrote:|From: .+\n|-{2,}\s*Original Message)/i)[0];
     var all = R.subject + "\n" + text, found = findUnit(all);
     R.kind = findKind(all); R.reading = false;
+    var mv = findMoveOut(text, created); R.move = mv ? mv.ymd : ""; R.moveText = mv ? mv.text : "";
     R.unit = k ? k.u : found; R.unitFrom = k ? "remembered" : found ? "email" : "";
     render();
   });

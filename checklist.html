@@ -555,6 +555,16 @@ var state = {
   confirm: false, submitted: null, saving: false, error: "",
   notYou: false, signedOut: false
 };
+/* The move-out date the resident gave in their email, passed in the checkOut link as ?move=YYYY-MM-DD.
+   Page 1 starts with it filled in; the resident can change it. Ignored if it's past or more than a year away. */
+function linkMoveOut() {
+  var m = /[?&]move=(\d{4}-\d{2}-\d{2})(?:&|$)/.exec(location.search || ""), d = m && parseYMD(m[1]);
+  if (!d) return "";
+  var ahead = diffDays(today(), d);
+  return ahead >= 0 && ahead <= MAX_DAYS_AHEAD ? m[1] : "";
+}
+var EMAIL_MOVE = linkMoveOut();
+if (EMAIL_MOVE) state.moveOut = EMAIL_MOVE;
 var db = null, dbStatus = "loading", notices = [], localNotices = [];
 var residentEl = document.getElementById("resident"), insightsEl = document.getElementById("insights"), sendEl = document.getElementById("send");
 
@@ -616,7 +626,8 @@ function noteProgress(step) {
 
 function stepDate() {
   var t = today(), from = noticeGiven();
-  residentEl.appendChild(h("p", { class: "lede", text: "Choose the day you'll move out." }));
+  residentEl.appendChild(h("p", { class: "lede", text: EMAIL_MOVE && state.moveOut === EMAIL_MOVE
+    ? "We've filled in the date from your email. Change it if your plans have changed." : "Choose the day you'll move out." }));
 
   var date = h("input", { id: "moveOut", type: "date", min: toYMD(t), max: toYMD(addDays(t, MAX_DAYS_AHEAD)), value: state.moveOut,
     oninput: function () { state.moveOut = date.value; sync(); } });

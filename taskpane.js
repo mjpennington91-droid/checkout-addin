@@ -62,8 +62,8 @@ function findKind(text) {
   if (/moving out|move out|move-out|moving away|giving (you )?(my )?notice|notice (to|that) (vacate|leave|move|i)|my notice|vacat(e|ing)|leaving (the|my) (apartment|unit|place)|terminat(e|ing) my|end(ing)? my (lease|tenancy)|not (be )?renew|won.t be renewing|last day/.test(t)) return "notice";
   return "other";
 }
-/* The move-out date the resident gives: "the end of January", "January 31", "Jan 31st, 2027", "31 January", "1/31",
-   "end of the month", "end of next month". Returns { ymd, text } for the next such date after the email arrived, or null.
+/* The move-out date the resident gives: "the end of January", "January 31", "Jan 31st, 2027", "31 January",
+   "end of the month", "end of next month", and numeric dates in UK order ("31/1", "15.03.27"). Returns { ymd, text } for the next such date after the email arrived, or null.
    Staff can change it; it's passed in the link so the checklist starts with it filled in. */
 var MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 var MONTH_RE = "(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?";
@@ -84,8 +84,8 @@ function findMoveOut(text, sent) {
     d = next(mon(m[1]), +m[2], m[3]);
   } else if ((m = new RegExp("\\b(\\d{1,2})(?:st|nd|rd|th)? (?:of )?" + MONTH_RE + "(?:,? (\\d{4}))?").exec(t)) && +m[1] >= 1 && +m[1] <= 31) {
     d = next(mon(m[2]), +m[1], m[3]);
-  } else if ((m = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?\b/.exec(t)) && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) {
-    d = next(+m[1] - 1, +m[2], m[3]);
+  } else if ((m = /\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2}|\d{4}))?\b/.exec(t) || /\b(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})\b/.exec(t)) && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12) {
+    d = next(+m[2] - 1, +m[1], m[3]);   // UK order: day first, so 15/3 is 15 March
   }
   if (!d || d < base) return null;
   return { ymd: toYMD(d), text: m[0].trim() };

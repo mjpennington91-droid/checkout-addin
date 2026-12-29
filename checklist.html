@@ -1516,18 +1516,9 @@ function renderInsights(focusId) {
 }
 
 /* ---------- Staff: send a checklist link ---------- */
-/* Sample register of current residents. In production this is fed by a scheduled daily report from the
-   property management system, so staff never upload or maintain it. */
-var REGISTER = [
-  { name: "Jordan Ellis", unit: "4B", email: "jordan.ellis@example.com" }, { name: "Amara Okafor", unit: "2A", email: "amara.okafor@example.com" },
-  { name: "Marco Rossi", unit: "5C", email: "marco.rossi@example.com" }, { name: "Sana Patel", unit: "3D", email: "sana.patel@example.com" },
-  { name: "Linh Nguyen", unit: "1B", email: "linh.nguyen@example.com" }, { name: "Daniel Brown", unit: "6A", email: "daniel.brown@example.com" },
-  { name: "Karim Haddad", unit: "2F", email: "karim.haddad@example.com" }, { name: "Rosa Silva", unit: "4E", email: "rosa.silva@example.com" },
-  { name: "Priya Singh", unit: "14B", email: "priya.singh@example.com" }, { name: "Owen Kelly", unit: "5A", email: "owen.kelly@example.com" },
-  { name: "Grace Hughes", unit: "7D", email: "grace.hughes@example.com" }, { name: "Tomasz Kowalski", unit: "4A", email: "tomasz.kowalski@example.com" }
-];
+/* No resident register in the first draft: staff type the resident's email, name and apartment. */
 var HOWS = [["email", "By email"], ["text", "By text message"], ["letter", "By letter or notice form"], ["verbal", "In person or by phone"]];
-var sendState = { q: "", pick: null, how: "email", date: "", sent: null }, sentLinks = [];
+var sendState = { email: "", name: "", unit: "", how: "email", date: "", sent: null }, sentLinks = [];
 function firstOf(name) { return String(name).split(" ")[0]; }
 
 /* The email the resident receives. The checklist sentence is fixed wording agreed with the operator. */
@@ -1546,7 +1537,7 @@ function emailPreview(r) {
     h("div", { class: "email-body" },
       h("p", { text: "Hello " + first + "," }),
       h("p", { text: "Thanks for letting us know you're moving out of Apartment " + r.unit + "." + recorded }),
-      h("p", { text: "Please follow the link to coordinate your check-out and help us arrange your deposit return. The process should only take one minute." }),
+      h("p", { text: "Please follow the link below to confirm your check-out details so we can coordinate your move-out inspection and key handover. This should only take one minute." }),
       h("p", {}, emailButton()),
       h("p", { text: "Thank you," }),
       h("p", { text: "The " + PROPERTY.name.replace(/ Residences$/, "") + " team" })));
@@ -1568,7 +1559,7 @@ function renderSend(focusId) {
       h("div", { class: "label", text: "to " + s.r.name + ", Apartment " + s.r.unit }), h("div", { text: s.r.email }),
       h("p", { class: "note warn", text: "Prototype: no email is actually sent. Open the checklist below to see what " + first + " would see after clicking the link." })));
     sendEl.appendChild(h("div", { class: "actions" },
-      h("button", { type: "button", class: "btn", text: "Send another link", onclick: function () { sendState = { q: "", pick: null, how: "email", date: "", sent: null }; renderSend("sendQ"); } }),
+      h("button", { type: "button", class: "btn", text: "Send another link", onclick: function () { sendState = { email: "", name: "", unit: "", how: "email", date: "", sent: null }; renderSend("sendEmail"); } }),
       h("button", { type: "button", class: "btn primary", text: "Open the checklist as " + first, onclick: function () {
         RESIDENT = { name: s.r.name, firstName: first, unit: s.r.unit, via: s.how === "letter" ? "letter" : "message", emailedDaysAgo: s.how === "verbal" ? null : Math.max(0, diffDays(parseYMD(s.date), today())) };
         resetForm(); renderResident(); show("resident"); window.scrollTo(0, 0);
@@ -1577,26 +1568,18 @@ function renderSend(focusId) {
     sendEl.appendChild(h("h1", { id: "sendTitle", tabindex: "-1", text: "Send a move-out checklist link" }));
     sendEl.appendChild(h("p", { class: "lede", text: "When a resident tells you they're moving out, send them their personal link. The checklist it opens is already set up for them and their apartment." }));
 
-    var results = h("div", {}), rest = h("div", { class: "stack" });
-    var q = h("input", { id: "sendQ", type: "text", autocomplete: "off", placeholder: "4B or Ellis", value: sendState.q,
-      oninput: function () { sendState.q = q.value; sendState.pick = null; drawResults(); drawRest(); } });
-    function drawResults() {
-      results.textContent = "";
-      var term = sendState.q.trim().toLowerCase();
-      if (!term) { results.appendChild(h("p", { class: "small muted", text: REGISTER.length + " residents on the register. It updates overnight from your property management system." })); return; }
-      var hits = REGISTER.map(function (r, i) { return [r, i]; }).filter(function (x) { return (x[0].name + " " + x[0].unit).toLowerCase().indexOf(term) > -1; }).slice(0, 6);
-      if (!hits.length) { results.appendChild(h("p", { class: "note warn", text: "No one on the register matches. Check the apartment number. New residents appear the day after they're added to your property management system." })); return; }
-      var list = h("div", { class: "chips boxes radios" });
-      hits.forEach(function (x) {
-        list.appendChild(h("button", { type: "button", class: "chip", id: "res-" + x[1], "aria-pressed": sendState.pick === x[1] ? "true" : "false",
-          text: "Apartment " + x[0].unit + " · " + x[0].name + " · " + x[0].email, onclick: function () { sendState.pick = x[1]; drawResults(); drawRest(); } }));
-      });
-      results.appendChild(list);
+    /* No resident register (first draft, Dec 2026): staff type the resident's email, name and apartment */
+    var rest = h("div", { class: "stack" });
+    function cur() { return { name: sendState.name.trim(), unit: sendState.unit.trim().toUpperCase(), email: sendState.email.trim() }; }
+    function ready() { var r = cur(); return r.name && r.unit && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email); }
+    function input(id, type, ph, key) {
+      return h("input", { id: id, type: type, autocomplete: "off", placeholder: ph, value: sendState[key],
+        oninput: function (ev) { var was = ready(); sendState[key] = ev.target.value; if (ready() !== was || ready()) drawRest(); } });
     }
     function drawRest() {
       rest.textContent = "";
-      if (sendState.pick == null) return;
-      var r = REGISTER[sendState.pick], hows = h("div", { class: "chips boxes radios" });
+      if (!ready()) { rest.appendChild(h("p", { class: "small muted", text: "Fill in all three to see the email they'll receive." })); return; }
+      var r = cur(), hows = h("div", { class: "chips boxes radios" });
       HOWS.forEach(function (o) {
         hows.appendChild(h("button", { type: "button", class: "chip", id: "how-" + o[0], "aria-pressed": sendState.how === o[0] ? "true" : "false", text: o[1],
           onclick: function () { sendState.how = o[0]; drawRest(); document.getElementById("how-" + o[0]).focus(); } }));
@@ -1615,10 +1598,12 @@ function renderSend(focusId) {
         renderSend("sendTitle"); window.scrollTo(0, 0);
       } })));
     }
-    sendEl.appendChild(h("div", { class: "panel" }, h("div", { class: "field" }, h("label", { for: "sendQ", text: "Find the resident" }),
-      h("p", { class: "small muted", text: "Search by apartment number or name." }), q), results));
+    sendEl.appendChild(h("div", { class: "panel" },
+      h("div", { class: "field" }, h("label", { for: "sendEmail", text: "Resident's email" }), input("sendEmail", "email", "resident@example.com", "email")),
+      h("div", { class: "field" }, h("label", { for: "sendName", text: "Name" }), input("sendName", "text", "Jordan Ellis", "name")),
+      h("div", { class: "field" }, h("label", { for: "sendUnit", text: "Apartment" }), input("sendUnit", "text", "4B", "unit"))));
     sendEl.appendChild(rest);
-    drawResults(); drawRest();
+    drawRest();
   }
 
   if (sentLinks.length) {

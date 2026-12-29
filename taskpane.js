@@ -112,7 +112,7 @@ function noticeEmailHtml(link) {
   return '<div style="font-family:\'Segoe UI\',Arial,sans-serif;font-size:14px;color:#0F2236">' +
     P("Hello " + firstName(R.name) + ",") +
     P("Thanks for letting us know you're moving out of Apartment " + R.unit + ". We've recorded your notice as received on " + fmtDate(d) + ".") +
-    P("Please follow the link to coordinate your check-out and help us arrange your deposit return. The process should only take one minute.") +
+    P("Please follow the link below to confirm your check-out details so we can coordinate your move-out inspection and key handover. This should only take one minute.") +
     button +
     '<p style="margin:0 0 12px;font-size:12px;color:#5A6B7D">If the button doesn\'t work, copy this address into your browser: ' + esc(link) + "</p>" +
     P("Thank you,") + P(team()) + "</div>";

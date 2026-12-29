@@ -436,15 +436,15 @@ var MAX_DAYS_AHEAD = 365;
    perYear, mix and recentMix (the last 12 months, if different) shape the example data only: each building has its own story
    so the comparisons have something to show. Maple Court: rent rising. Riverside: repairs fixed, fewer leave over condition. */
 var PORTFOLIO = [
-  { id: "maple-court", name: "Maple Court Residences", short: "Maple Court", area: "Austin, TX", perYear: 52,
+  { id: "maple-court", name: "Maple Court Residences", short: "Maple Court", area: "Manchester", perYear: 52,
     mix: [["rent", 31], ["relocate", 23], ["condition", 14], ["space", 11], ["home", 9], ["community", 6], ["service", 4], ["other", 2]],
     recentMix: [["rent", 50], ["relocate", 18], ["condition", 11], ["space", 9], ["home", 6], ["community", 4], ["service", 2], ["other", 1]] },
-  { id: "riverside", name: "Riverside Quarter", short: "Riverside", area: "Austin, TX", perYear: 40,
+  { id: "riverside", name: "Riverside Quarter", short: "Riverside", area: "Manchester", perYear: 40,
     mix: [["condition", 27], ["rent", 18], ["relocate", 21], ["service", 12], ["space", 10], ["home", 8], ["community", 3], ["other", 1]],
     recentMix: [["condition", 6], ["rent", 20], ["relocate", 29], ["service", 9], ["space", 13], ["home", 12], ["community", 3], ["other", 1]] },
-  { id: "foundry", name: "The Foundry", short: "The Foundry", area: "Chicago, IL", perYear: 64,
+  { id: "foundry", name: "The Foundry", short: "The Foundry", area: "Leeds", perYear: 64,
     mix: [["relocate", 38], ["home", 18], ["rent", 15], ["space", 13], ["condition", 7], ["community", 5], ["service", 3], ["other", 1]] },
-  { id: "harbour", name: "Harbor View", short: "Harbor View", area: "San Diego, CA", perYear: 30,
+  { id: "harbour", name: "Harbour View", short: "Harbour View", area: "Bristol", perYear: 30,
     mix: [["community", 30], ["service", 24], ["rent", 14], ["relocate", 15], ["home", 8], ["condition", 6], ["space", 2], ["other", 1]] }
 ];
 var PROPERTY = PORTFOLIO[0];
@@ -458,18 +458,18 @@ var AREA_SAMPLE = { shares: { rent: 24, relocate: 26, home: 14, space: 12, condi
 
 /* control: "yes" = within the operator's control, "partly" = a transfer or offer could help, "no" = outside it */
 var CATS = [
-  { id: "rent", label: "Rent or cost", hint: "Rent increase, fees, better value elsewhere", control: "yes",
+  { id: "rent", label: "Rent or cost", hint: "Rent increase, bills, better value elsewhere", control: "yes",
     ask: "We'd welcome the chance to talk about your rent. Would you like a call before your notice is final?",
-    details: [["increase", "Rent increase too high"], ["budget", "Rent no longer fits my budget"], ["value", "Better value elsewhere"], ["fees", "Fees or utilities too high"]] },
+    details: [["increase", "Rent increase too high"], ["budget", "Rent no longer fits my budget"], ["value", "Better value elsewhere"], ["fees", "Service charges or bills too high"]] },
   { id: "space", label: "Need a different place", hint: "More or less space, pets, layout", control: "partly",
     ask: "We may have another apartment here that fits. Would you like us to get in touch with options?",
     details: [["bigger", "Need more space"], ["smaller", "Need less space"], ["pets", "Pets or layout"]] },
-  { id: "condition", label: "Maintenance or condition", hint: "Repairs, pests, mold, appliances", control: "yes",
+  { id: "condition", label: "Maintenance or condition", hint: "Repairs, damp, pests, appliances", control: "yes",
     ask: "We'd like the chance to fix this. Open to a call from the property manager?",
-    details: [["slow", "Repairs slow or repeated"], ["pests", "Pests or mold"], ["dated", "Dated appliances or finishes"]] },
-  { id: "community", label: "Neighbors, noise or safety", hint: "Noise, safety, parking, shared spaces", control: "yes",
+    details: [["slow", "Repairs slow or repeated"], ["pests", "Damp, mould or pests"], ["dated", "Dated appliances or finishes"]] },
+  { id: "community", label: "Neighbours, noise or safety", hint: "Noise, safety, parking, shared spaces", control: "yes",
     ask: "We'd like to understand what happened. Open to a call from the property manager?",
-    details: [["noise", "Noise or neighbors"], ["safety", "Safety"], ["parking", "Parking or shared spaces"]] },
+    details: [["noise", "Noise or neighbours"], ["safety", "Safety"], ["parking", "Parking or shared spaces"]] },
   { id: "service", label: "Management or service", hint: "Communication, staff, billing", control: "yes",
     ask: "We'd like to make this right. Open to a call from the property manager?",
     details: [["comms", "Communication"], ["staff", "Staff"], ["billing", "Billing"]] },
@@ -506,8 +506,8 @@ function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDat
 function toYMD(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function parseYMD(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || "")); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
 function diffDays(a, b) { return Math.round((b - a) / 864e5); }
-function fmt(d, long) { return d.toLocaleDateString("en-US", long ? { weekday: "long", month: "long", day: "numeric", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" }); }
-function fmtShort(d) { return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); }
+function fmt(d, long) { return d.toLocaleDateString("en-GB", long ? { weekday: "long", month: "long", day: "numeric", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" }); }
+function fmtShort(d) { return d.toLocaleDateString("en-GB", { month: "short", day: "numeric" }); }
 function endOfMonth(d) { return new Date(d.getFullYear(), d.getMonth() + 1, 0); }
 /* Notice-date rules */
 function addMonths(d, n) { var m = d.getMonth() + n, last = new Date(d.getFullYear(), m + 1, 0).getDate(); return new Date(d.getFullYear(), m, Math.min(d.getDate(), last)); }
@@ -649,7 +649,7 @@ function stepDate() {
   for (var i = 0; i < 3; i++) { picks.push(m); m = endOfMonth(addDays(m, 1)); }
   var chips = h("div", { class: "chips" });
   picks.forEach(function (p) {
-    chips.appendChild(h("button", { type: "button", class: "chip", "data-ymd": toYMD(p), text: "End of " + p.toLocaleDateString("en-US", { month: "long" }), onclick: function () { setDate(p); } }));
+    chips.appendChild(h("button", { type: "button", class: "chip", "data-ymd": toYMD(p), text: "End of " + p.toLocaleDateString("en-GB", { month: "long" }), onclick: function () { setDate(p); } }));
   });
   var note = h("div", { class: "note", role: "status" });
   var cont = h("button", { type: "button", class: "btn primary", text: "Continue", onclick: function () { go(1); } });
@@ -739,7 +739,7 @@ function choice(labelText, sub, options, get, set, idPrefix) {
 /* Page 3: check-out details, a short summary of the answers, then confirm and submit */
 function stepFinish() {
   var d = parseYMD(state.moveOut), n = diffDays(noticeGiven(), d), r = reasonText(state);
-  residentEl.appendChild(h("p", { class: "lede", text: "This helps us plan your check-out and return your security deposit promptly." }));
+  residentEl.appendChild(h("p", { class: "lede", text: "This helps us plan your check-out and return your deposit promptly." }));
   residentEl.appendChild(choice("Would you like a visit before you move out?", "We'll point out anything that could affect your deposit while there's still time to put it right.",
     [[true, "Yes, book a visit"], [false, "No thanks"]], function () { return state.visit; }, function (v) { state.visit = v; }, "visit"));
 
@@ -775,9 +775,9 @@ function stepFinish() {
   var fa = h("textarea", { id: "forward", maxlength: "300", autocomplete: "street-address", rows: "3", style: "min-height:92px", oninput: function () { state.forwardAddress = fa.value; } });
   fa.value = state.forwardAddress;
   residentEl.appendChild(h("div", { class: "panel" }, h("div", { class: "field" }, h("label", { for: "forward", text: "Forwarding address" }),
-    h("p", { class: "small muted", text: "For your security deposit refund and any mail that arrives after you leave. You can add it later." }), fa)));
-  residentEl.appendChild(h("div", { class: "note" }, h("b", { text: "Your security deposit. " }),
-    "After check-out we'll send you an itemized list of any deductions and return the rest within the time your state requires. We'll never ask for bank details on this page or by email."));
+    h("p", { class: "small muted", text: "For your deposit and any post that arrives after you leave. You can add it later." }), fa)));
+  residentEl.appendChild(h("div", { class: "note" }, h("b", { text: "Your deposit. " }),
+    "Your deposit is protected in a government-approved tenancy deposit scheme. After check-out we'll send you an itemised list of any deductions and return the rest within 10 days of us agreeing the amount. We'll never ask for bank details on this page or by email."));
 
   /* Summary of the earlier pages, then confirm */
   var dl = h("dl", { class: "review" });
@@ -789,7 +789,7 @@ function stepFinish() {
   if (state.openToStay != null) row("Follow-up", state.openToStay ? "Yes, contact me" : "No thanks", 1);
   if (state.comment.trim()) row("Your note", state.comment.trim(), 1);
   residentEl.appendChild(h("div", { class: "panel" }, h("h2", { text: "Check out details" }), dl,
-    h("p", { class: "small muted", text: "Submitting this is your written notice to move out on this date. If others are named on your lease, the office will confirm whether they need to give notice too." })));
+    h("p", { class: "small muted", text: "Submitting this is your written notice to move out on this date. If others are named on your tenancy agreement, the office will confirm what this means for them." })));
 
   var submit = h("button", { type: "button", class: "btn primary", text: state.saving ? "Submitting…" : "Submit form", disabled: !state.confirm || state.saving, onclick: submitNotice });
   var cb = h("input", { type: "checkbox", id: "confirm", checked: state.confirm, onchange: function () { state.confirm = cb.checked; submit.disabled = !state.confirm || state.saving; } });
@@ -851,7 +851,7 @@ function renderDone() {
       n.openToStay ? h("li", { text: "Someone will contact you about your options, as you asked." }) : null,
       h("li", { text: n.visit ? "We'll contact you to book your visit before you move out." : "If you'd like a visit before you move out, reply to our email and we'll book one." }),
       h("li", { text: keyStep }),
-      h("li", { text: (n.forwardAddress ? "" : "Send us your forwarding address when you have it. ") + "After check-out we'll send an itemized list of any deductions and return your security deposit." }))));
+      h("li", { text: (n.forwardAddress ? "" : "Send us your forwarding address when you have it. ") + "After check-out we'll send an itemised list of any deductions and return your deposit." }))));
   residentEl.appendChild(h("p", { class: "small muted", text: "Changed your mind? Once notice is given you can stay only if the office agrees in writing, so get in touch as soon as you can." }));
 }
 
@@ -875,24 +875,24 @@ function clean(raw) {
 }
 /* What residents write in the free-text note, keyed by the sub-reason it goes with ("" = any). Example data only. */
 var SAMPLE_COMMENTS = {
-  rent: [["increase", "My rent went up $150 a month. I understand costs go up, but that's more than my raise."],
+  rent: [["increase", "My rent went up £150 a month. I understand costs go up, but that's more than my pay rise."],
     ["increase", "I'd have stayed for a smaller increase, honestly. Nobody asked."],
-    ["value", "Found a similar apartment ten minutes away for $200 a month less."],
-    ["fees", "The amenity fee went up again and the gym was closed for half the year."],
-    ["budget", "Utilities on top of the rent have made it too much on one income."],
+    ["value", "Found a similar apartment ten minutes away for £200 a month less."],
+    ["fees", "The service charge went up again and the gym was closed for half the year."],
+    ["budget", "Bills on top of the rent have made it too much on one income."],
     ["", "Happy here otherwise. If the rent had stayed closer to last year's I'd have stayed."]],
   condition: [["slow", "Reported the leak in the bedroom ceiling three times since March. It keeps coming back."],
-    ["slow", "The heat went out twice last winter and the AC failed in July."],
-    ["pests", "Mold on the bathroom ceiling and around the windows. Not good with a toddler."],
-    ["slow", "It took six weeks to get the dishwasher fixed."],
-    ["dated", "The apartment's tired now: carpets, kitchen countertops. Newer buildings nearby are better value."],
+    ["slow", "The heating failed twice last winter and the hot water kept going off."],
+    ["pests", "Black mould on the bathroom ceiling and around the windows. Not good with a toddler."],
+    ["slow", "It took six weeks to get the boiler fixed."],
+    ["dated", "The apartment's tired now: carpets, kitchen worktops. Newer buildings nearby are better value."],
     ["pests", "Mice in the kitchen since the summer."]],
   community: [["noise", "The apartment above has parties most weekends. I've raised it twice."],
-    ["noise", "An ongoing problem with a neighbor that never got resolved."],
+    ["noise", "An ongoing problem with a neighbour that never got resolved."],
     ["safety", "The bike room was broken into and nothing changed afterwards."],
     ["parking", "There's never any visitor parking."],
-    ["parking", "Front desk hours were cut and packages keep going missing."],
-    ["parking", "Hallways and the trash room are often a mess."]],
+    ["parking", "Concierge hours were cut and parcels keep going missing."],
+    ["parking", "Corridors and the bin store are often a mess."]],
   service: [["comms", "Emails to the office often go unanswered for a week."],
     ["billing", "I was charged twice for the same month and it took weeks to sort out."],
     ["comms", "The new rule about bikes on balconies came with no warning."],
@@ -902,19 +902,19 @@ var SAMPLE_COMMENTS = {
     ["smaller", "Too much space now the kids have left."],
     ["bigger", "Working from home full time now and need a proper office."],
     ["pets", "Our new dog needs more space than an apartment."],
-    ["pets", "I need a first-floor apartment after my surgery."],
+    ["pets", "I need a ground-floor apartment after my operation."],
     ["", "I'd have moved to a two-bedroom here if one had been free."]],
   home: [["", "Finally bought our first place. Thanks for having us."],
-    ["", "We close on the house at the end of the month."],
-    ["", "Bought a house in the suburbs with a yard."]],
-  relocate: [["", "New job in Denver starting in February."],
-    ["", "My company is transferring me to the Seattle office."],
-    ["", "Moving back to be near my parents in Ohio."],
-    ["", "Our daughter starts kindergarten in the fall and we've found somewhere near it."],
+    ["", "We complete on the house at the end of the month."],
+    ["", "Bought a house in the suburbs with a garden."]],
+  relocate: [["", "New job in Bristol starting in February."],
+    ["", "My company is transferring me to the Edinburgh office."],
+    ["", "Moving back to be near my parents in Yorkshire."],
+    ["", "Our daughter starts school in September and we've found somewhere near it."],
     ["", "Splitting up with my partner, and neither of us can afford to stay on our own."],
     ["", "Retiring and moving to the coast."],
-    ["", "I need to be closer to my mom, who isn't well."],
-    ["", "Traveling for a year."]],
+    ["", "I need to be closer to my mum, who isn't well."],
+    ["", "Travelling for a year."]],
   other: [["", "Thanks for everything. The team has been great."]]
 };
 /* A note that matches the resident's first sub-reason, or a general one for the reason */
@@ -923,16 +923,16 @@ function sampleComment(catId, det, pick) {
   if (!m.length) m = all.filter(function (x) { return x[0] === ""; });
   return m.length ? pick(m)[1] : "";
 }
-var SAMPLE_ADDRESSES = ["2214 Oak Hollow Dr, Round Rock, TX 78664", "Apt 3, 41 Linden St, Denver, CO 80206", "9 Larch Ct, Naperville, IL 60540",
-  "118 Mill Rd, Columbus, OH 43215", "4 Station Ln, Portland, OR 97209", "Apt 12, 600 W Lake St, Chicago, IL 60661",
-  "57 Kingsway Ave, Seattle, WA 98109", "31 Chestnut Ave, San Antonio, TX 78209", "6 Orchard Way, Boulder, CO 80302",
-  "15 Harbor Blvd, Oceanside, CA 92054", "Apt 8, 2 Canal St, Atlanta, GA 30303", "Overseas for now. I'll email a US address when I have one."];
+var SAMPLE_ADDRESSES = ["14 Oak Hollow Drive, Stockport SK4 2LP", "Flat 3, 41 Linden Street, Leeds LS6 1AB", "9 Larch Close, Altrincham WA14 4QT",
+  "118 Mill Road, Sheffield S11 8YH", "4 Station Lane, York YO24 1AB", "Flat 12, 600 Canal Street, Manchester M1 3HW",
+  "57 Kingsway, Didsbury, Manchester M20 5PG", "31 Chestnut Avenue, Bristol BS6 7JT", "6 Orchard Way, Harrogate HG2 8LR",
+  "15 Harbour Road, Bristol BS1 6XN", "Flat 8, 2 Canal Wharf, Birmingham B1 2JR", "Overseas for now. I'll email a UK address when I have one."];
 var SAMPLE_FIRST = ["Amara", "Marco", "Sana", "Linh", "Daniel", "Karim", "Rosa", "Priya", "Owen", "Grace", "Tomasz", "Chloe", "James", "Aisha", "Ben",
   "Fatima", "Liam", "Hannah", "Kwame", "Sophie", "Ravi", "Ella", "Mateo", "Zainab", "Tom", "Mei", "Joe", "Leah", "Callum", "Niamh"];
 
 /* About three years of example history for each building in PORTFOLIO, at its own perYear rate (about 4 a month for Maple Court),
    busier in summer. Seeded per building, so it looks the same on every load. Each building has its own reason mix
-   (Maple Court leans to rent, Riverside to repairs, The Foundry to moving away, Harbor View to the building and service). About 80% complete the checklist;
+   (Maple Court leans to rent, Riverside to repairs, The Foundry to moving away, Harbour View to the building and service). About 80% complete the checklist;
    for about half of the rest, the reason comes from their email. Recent notices are less often complete,
    because those residents haven't got round to it yet. */
 
@@ -1072,7 +1072,7 @@ function panel(title, sub) {
 }
 
 function monthKey(iso) { var d = new Date(iso); return isNaN(d) ? "" : d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
-function monthLabel(key, long) { var p = key.split("-"); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString("en-US", long ? { month: "long", year: "numeric" } : { month: "short" }); }
+function monthLabel(key, long) { var p = key.split("-"); return new Date(+p[0], +p[1] - 1, 1).toLocaleDateString("en-GB", long ? { month: "long", year: "numeric" } : { month: "short" }); }
 var GROUPS = ["yes", "partly", "no"];
 /* Reason shares use only notices with a known reason (nR). Checklist-only answers (open to staying, notice
    length) use only completed checklists (nC). total counts every notice recorded. */
@@ -1146,7 +1146,7 @@ function renderInsights(focusId) {
   function inPeriod(n) { return selMonth === "all" || selKeys.indexOf(monthKey(n.submittedAt)) > -1; }
   var list = base.filter(inPeriod), total = list.length;
   var periodName = selMonth === "all" ? "all time" : selKeys.length === 1 ? monthLabel(selMonth.from, true)
-    : (selMonth.from.slice(0, 4) === selMonth.to.slice(0, 4) ? firstOfMonth(selMonth.from).toLocaleDateString("en-US", { month: "long" }) : monthLabel(selMonth.from, true)) + " to " + monthLabel(selMonth.to, true);
+    : (selMonth.from.slice(0, 4) === selMonth.to.slice(0, 4) ? firstOfMonth(selMonth.from).toLocaleDateString("en-GB", { month: "long" }) : monthLabel(selMonth.from, true)) + " to " + monthLabel(selMonth.to, true);
   function setRange(a, b) { selMonth = a <= b ? { from: a, to: b } : { from: b, to: a }; }
 
   var copyBtn = h("button", { type: "button", class: "btn", text: "Copy as CSV", onclick: function () {
@@ -1327,7 +1327,7 @@ function renderInsights(focusId) {
     function inKeys(keys) { return function (n) { return keys.indexOf(monthKey(n.submittedAt)) > -1; }; }
     function lbl(keys) {
       var a = keys[0], b = keys[keys.length - 1];
-      return keys.length === 1 ? monthLabel(a, true) : (a.slice(0, 4) === b.slice(0, 4) ? firstOfMonth(a).toLocaleDateString("en-US", { month: "long" }) : monthLabel(a, true)) + " to " + monthLabel(b, true);
+      return keys.length === 1 ? monthLabel(a, true) : (a.slice(0, 4) === b.slice(0, 4) ? firstOfMonth(a).toLocaleDateString("en-GB", { month: "long" }) : monthLabel(a, true)) + " to " + monthLabel(b, true);
     }
     var L1 = base.filter(inKeys(curKeys)), L0 = base.filter(inKeys(prevKeys)), S1 = summarize(L1), S0 = summarize(L0);
     var who = prop ? prop.short : "your portfolio";
@@ -1554,7 +1554,7 @@ function emailButton() {
 function emailPreview(r) {
   var first = firstOf(r.name), given = parseYMD(sendState.date) || today();
   /* A conversation isn't written notice, so only written notice gets a "received on" date */
-  var recorded = sendState.how === "verbal" ? "" : " We've recorded your notice as received on " + given.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" }) + ".";
+  var recorded = sendState.how === "verbal" ? "" : " We've recorded your notice as received on " + given.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) + ".";
   return h("div", { class: "email" },
     h("dl", { class: "email-head" }, h("dt", { text: "From" }), h("dd", { text: PROPERTY.name }), h("dt", { text: "To" }), h("dd", { text: r.email }),
       h("dt", { text: "Subject" }), h("dd", {}, h("b", { text: "Your move-out checklist for Apartment " + r.unit }))),
@@ -1635,7 +1635,7 @@ function renderSend(focusId) {
     sentLinks.forEach(function (l) {
       var done = all.some(function (n) { return n && n.unit === l.r.unit && n.name === l.r.name; });
       tb.appendChild(h("tr", {}, h("td", { text: "Apartment " + l.r.unit }), h("td", { text: l.r.name }),
-        h("td", { class: "num", text: l.at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) }),
+        h("td", { class: "num", text: l.at.toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" }) }),
         h("td", {}, h("span", { class: "pill " + (done ? "lead" : "same"), text: done ? "Checklist complete" : "Not completed yet" }))));
     });
     sendEl.appendChild(h("div", { class: "panel" }, h("h2", { text: "Links sent this session" }),

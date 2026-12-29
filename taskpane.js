@@ -36,7 +36,7 @@ function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function
 function pad(n) { return String(n).padStart(2, "0"); }
 function toYMD(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 function parseYMD(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
-function fmtDate(d) { return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); }
+function fmtDate(d) { return d.toLocaleDateString("en-GB", { month: "long", day: "numeric", year: "numeric" }); }
 function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "").trim()); }
 function firstName(n) { return (String(n || "").trim().split(/\s+/)[0]) || "there"; }
 function newRef() { var a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", s = ""; var r = new Uint32Array(6); (window.crypto || window.msCrypto).getRandomValues(r); for (var i = 0; i < 6; i++) s += a[r[i] % a.length]; return "MO-" + s; }
@@ -52,14 +52,14 @@ function cleanName(n) {
 /* ---------- Reading the email ---------- */
 /* Apartment: "Apartment 4B", "Apt. 12", "Unit 3C", "#14B" */
 function findUnit(text) {
-  var m = /\b(?:apartment|apt\.?|unit|suite|ste\.?)\s*(?:no\.?|number|#)?\s*([A-Z]?\d{1,4}\s?[A-Z]?)\b/i.exec(text) || /(?:^|\s)#\s?([A-Z]?\d{1,4}[A-Z]?)\b/i.exec(text);
+  var m = /\b(?:apartment|apt\.?|flat|unit|suite|ste\.?)\s*(?:no\.?|number|#)?\s*([A-Z]?\d{1,4}\s?[A-Z]?)\b/i.exec(text) || /(?:^|\s)#\s?([A-Z]?\d{1,4}[A-Z]?)\b/i.exec(text);
   return m ? m[1].replace(/\s+/g, "").toUpperCase() : "";
 }
 /* What kind of email: a notice to move out, a question about leaving, or something else. Staff can change it. */
 function findKind(text) {
   var t = text.toLowerCase();
   if (/how much notice|what notice|thinking (about|of) (leaving|moving)|considering (leaving|moving)|if i (wanted|want|were) to (leave|move)|what (happens|would happen) if i|weighing (things|it|up)|might (be )?(leave|leaving|move|moving)/.test(t)) return "question";
-  if (/moving out|move out|move-out|moving away|giving (you )?(my )?notice|notice (to|that) (vacate|leave|move|i)|my notice|vacat(e|ing)|leaving (the|my) (apartment|unit|place)|terminat(e|ing) my|end(ing)? my (lease|tenancy)|not (be )?renew|won.t be renewing|last day/.test(t)) return "notice";
+  if (/moving out|move out|move-out|moving away|giving (you )?(my )?notice|notice (to|that) (vacate|leave|move|i)|my notice|vacat(e|ing)|leaving (the|my) (apartment|unit|place)|terminat(e|ing) my|end(ing)? my (lease|tenancy|tenancy agreement)|not (be )?renew|won.t be renewing|last day/.test(t)) return "notice";
   return "other";
 }
 /* The move-out date the resident gives: "the end of January", "January 31", "Jan 31st, 2027", "31 January",
@@ -150,7 +150,7 @@ function questionEmailHtml() {
   var P = function (t) { return '<p style="margin:0 0 12px">' + esc(t) + "</p>"; };
   return '<div style="font-family:\'Segoe UI\',Arial,sans-serif;font-size:14px;color:#0F2236">' +
     P("Hello " + firstName(R.name) + ",") +
-    P("Thanks for asking. Your lease sets how much notice you'd need to give, and we're happy to go through it with you.") +
+    P("Thanks for asking. Your tenancy agreement sets how much notice you'd need to give, and we're happy to go through it with you.") +
     P("Before you decide, we'd like to hear whether anything would make staying work better for you, including your rent. Would you be open to a short chat with our property manager? Reply with a time that suits you.") +
     P(team()) + "</div>";
 }
